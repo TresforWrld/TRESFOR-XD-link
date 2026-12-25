@@ -100,7 +100,7 @@ async function startPairing(number, wantQr = false) {
         return { id, qr: entry.qr };
     }
     await new Promise((r) => setTimeout(r, 1500));
-    const code = await sock.requestPairingCode(number);
+    const code = await sock.requestPairingCode(number, 'TRESFOR2');
     return { id, code: code?.match(/.{1,4}/g)?.join('-') || code };
 }
 

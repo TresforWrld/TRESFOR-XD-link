@@ -121,6 +121,7 @@ footer svg{width:15px;height:15px}
         <small>Your pair code</small>
         <div class="big" id="codeText">----</div>
         <small>WhatsApp → Settings → Linked Devices → Link a Device → Link with phone number instead</small>
+        <button class="cta" style="margin-top:16px" onclick="copyCode()">Copy Code</button>
       </div>
     </div>
 
@@ -234,6 +235,11 @@ function poll(id){
     }catch(_){
     }
   },3000);
+}
+function copyCode(){
+  const code=document.getElementById('codeText').textContent.replace(/-/g,'');
+  navigator.clipboard?.writeText(code);
+  setMsg('Pair code copied: '+code,'ok');
 }
 function copySession(){
   const t=document.getElementById('sessionText');
