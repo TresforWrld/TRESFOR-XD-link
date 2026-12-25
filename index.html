@@ -222,7 +222,12 @@ function poll(id){
         document.getElementById('sessionText').value=data.sessionId;
         document.getElementById('sessionBox').style.display='block';
         setMsg('Linked successfully. Copy your SESSION_ID below.','ok');
-      }else if(data.status==='failed'||data.status==='expired'){
+      }else if(data.qr&&document.getElementById('qrBox').style.display==='block'){
+        const img=document.getElementById('qrImg');
+        const src='https://api.qrserver.com/v1/create-qr-code/?size=520x520&data='+encodeURIComponent(data.qr);
+        if(img.src!==src)img.src=src;
+      }
+      if(data.status==='failed'||data.status==='expired'){
         clearInterval(pollTimer);
         setMsg('Session expired. Generate a new code.','err');
       }

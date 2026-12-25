@@ -1,6 +1,7 @@
 /* TRESFOR-XD LINK — pairing site server (no framework, built-in http).
    POST /api/pair {number} -> {id, code}
-   GET  /api/status/:id    -> {status: waiting|linked|failed, sessionId?} */
+   POST /api/qr            -> {id, qr}
+   GET  /api/status/:id    -> {status: waiting|linked|failed, sessionId?, qr?} */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -15,8 +16,8 @@ const {
 } = require('@whiskeysockets/baileys');
 
 const PORT = process.env.PORT || 3000;
-const sessions = new Map(); // id -> {status, sessionId, sock, dir, createdAt}
-const pairAttempts = new Map(); // number -> [timestamps]
+const sessions = new Map();
+const pairAttempts = new Map();
 
 function rateLimited(number) {
     const now = Date.now();
@@ -30,50 +31,74 @@ async function startPairing(number, wantQr = false) {
     const id = crypto.randomBytes(8).toString('hex');
     const dir = path.join(__dirname, 'sessions', id);
     fs.mkdirSync(dir, { recursive: true });
-    const { state, saveCreds } = await useMultiFileAuthState(dir);
-    const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
-    const sock = makeWASocket({
-        version,
-        auth: state,
-        logger: pino({ level: 'silent' }),
-        browser: Browsers.ubuntu('Chrome'),
-        syncFullHistory: false,
-        markOnlineOnConnect: false,
-        generateHighQualityLinkPreview: false
-    });
-    const entry = { status: 'waiting', sessionId: null, sock, dir, createdAt: Date.now(), qr: null };
+    const entry = {
+        status: 'waiting', sessionId: null, sock: null, dir,
+        createdAt: Date.now(), qr: null, reconnects: 0, number
+    };
     sessions.set(id, entry);
-    sock.ev.on('creds.update', saveCreds);
-    sock.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect, qr } = update;
-        if (qr) entry.qr = qr;
-        if (connection === 'open') {
-            try {
-                const creds = fs.readFileSync(path.join(dir, 'creds.json'));
-                entry.sessionId = 'TRESFOR-XD:~' + creds.toString('base64');
-                entry.status = 'linked';
-                if (number) await sock.sendMessage(`${number}@s.whatsapp.net`, {
-                    text: '✅ *TRESFOR-XD linked successfully!*\n\nYour SESSION_ID is shown on the linking site. Keep it private — never share it.\n\n> *© ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ*'
-                }).catch(() => {});
-            } catch (_) { entry.status = 'failed'; }
-            setTimeout(() => cleanup(id), 5 * 60 * 1000).unref?.();
-        } else if (connection === 'close') {
-            const code = lastDisconnect?.error?.output?.statusCode;
-            if (code !== DisconnectReason.restartRequired && entry.status === 'waiting') {
-                // Pairing sockets often close once before code entry; only
-                // fail hard on logout.
-                if (code === DisconnectReason.loggedOut) entry.status = 'failed';
+
+    const connect = async () => {
+        const { state, saveCreds } = await useMultiFileAuthState(dir);
+        const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
+        const sock = makeWASocket({
+            version,
+            auth: state,
+            logger: pino({ level: 'silent' }),
+            browser: Browsers.ubuntu('Chrome'),
+            syncFullHistory: false,
+            markOnlineOnConnect: false,
+            generateHighQualityLinkPreview: false
+        });
+        entry.sock = sock;
+        sock.ev.on('creds.update', saveCreds);
+        sock.ev.on('connection.update', async (update) => {
+            const { connection, lastDisconnect, qr } = update;
+            if (qr) entry.qr = qr;
+            if (connection === 'open') {
+                // Give creds.update a moment to flush the final registered creds.
+                await new Promise((r) => setTimeout(r, 1200));
+                try {
+                    const creds = fs.readFileSync(path.join(dir, 'creds.json'));
+                    const parsed = JSON.parse(creds.toString('utf8'));
+                    if (!parsed.registered && !parsed.account) throw new Error('creds not registered');
+                    entry.sessionId = 'TRESFOR-XD:~' + creds.toString('base64');
+                    entry.status = 'linked';
+                    const target = number || String(parsed.me?.id || '').split(':')[0].split('@')[0];
+                    if (target) await sock.sendMessage(`${target}@s.whatsapp.net`, {
+                        text: '✅ *TRESFOR-XD linked successfully!*\n\nYour SESSION_ID is shown on the linking site. Keep it private — never share it.\n\n> *© ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ*'
+                    }).catch(() => {});
+                } catch (_) { entry.status = 'failed'; }
+                setTimeout(() => cleanup(id), 5 * 60 * 1000).unref?.();
+            } else if (connection === 'close') {
+                const code = lastDisconnect?.error?.output?.statusCode;
+                if (entry.status !== 'waiting') return;
+                if (code === DisconnectReason.loggedOut) {
+                    entry.status = 'failed';
+                    return;
+                }
+                // CRITICAL: after the user enters the pair code / scans QR,
+                // WhatsApp closes with restartRequired (515). We MUST
+                // reconnect with the same auth dir to reach 'open' and
+                // capture the registered creds.
+                if (entry.reconnects < 5) {
+                    entry.reconnects += 1;
+                    setTimeout(() => { connect().catch(() => {}); }, 1500).unref?.();
+                } else {
+                    entry.status = 'failed';
+                }
             }
-        }
-    });
+        });
+        return sock;
+    };
+
+    const sock = await connect();
     if (wantQr) {
-        for (let i = 0; i < 20 && !entry.qr; i++) {
+        for (let i = 0; i < 30 && !entry.qr; i++) {
             await new Promise((r) => setTimeout(r, 500));
         }
         if (!entry.qr) throw new Error('QR not ready');
         return { id, qr: entry.qr };
     }
-    // Request pairing code once socket is ready.
     await new Promise((r) => setTimeout(r, 1500));
     const code = await sock.requestPairingCode(number);
     return { id, code: code?.match(/.{1,4}/g)?.join('-') || code };
@@ -138,7 +163,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && statusMatch) {
         const entry = sessions.get(statusMatch[1]);
         if (!entry) return json(res, 404, { status: 'expired' });
-        return json(res, 200, { status: entry.status, sessionId: entry.sessionId });
+        return json(res, 200, { status: entry.status, sessionId: entry.sessionId, qr: entry.qr });
     }
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
