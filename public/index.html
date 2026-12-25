@@ -170,6 +170,7 @@ footer svg{width:15px;height:15px}
 
 <script>
 let pollTimer=null;
+const API=location.hostname.endsWith('github.io')||location.hostname.endsWith('web.app')||location.hostname.endsWith('firebaseapp.com')?'https://tresfor-xd-link.onrender.com':'';
 function showTab(t){
   document.getElementById('panePair').style.display=t==='pair'?'block':'none';
   document.getElementById('paneQr').style.display=t==='qr'?'block':'none';
@@ -178,8 +179,7 @@ function showTab(t){
 }
 function setMsg(text,cls){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+(cls||'');}
 function previewNote(e){
-  if(location.hostname.endsWith('github.io'))
-    return 'Preview mode: pairing works on the live Render deployment, not GitHub Pages.';
+  return e.message;
   return e.message;
 }
 async function pair(){
@@ -188,7 +188,7 @@ async function pair(){
   if(number.length<10){setMsg('Enter your number with country code, e.g. 2607XXXXXXXX','err');return;}
   btn.disabled=true;btn.textContent='Generating code…';
   try{
-    const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});
+    const res=await fetch(API+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});
     const data=await res.json();
     if(!res.ok)throw new Error(data.error||'Failed');
     document.getElementById('codeText').textContent=data.code;
@@ -202,7 +202,7 @@ async function qr(){
   const btn=document.getElementById('qrBtn');
   btn.disabled=true;btn.textContent='Generating QR…';
   try{
-    const res=await fetch('/api/qr',{method:'POST'});
+    const res=await fetch(API+'/api/qr',{method:'POST'});
     const data=await res.json();
     if(!res.ok)throw new Error(data.error||'Failed');
     document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=520x520&data='+encodeURIComponent(data.qr);
@@ -216,7 +216,7 @@ function poll(id){
   clearInterval(pollTimer);
   pollTimer=setInterval(async()=>{
     try{
-      const res=await fetch('/api/status/'+id);
+      const res=await fetch(API+'/api/status/'+id);
       const data=await res.json();
       if(data.status==='linked'&&data.sessionId){
         clearInterval(pollTimer);
