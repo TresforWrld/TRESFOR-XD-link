@@ -1,0 +1,12 @@
+{
+  "name": "tresfor-xd-link",
+  "version": "1.0.0",
+  "description": "TRESFOR-XD linking site — pair your WhatsApp and get your session ID",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "pino": "^9.0.0"
+  }
+}
