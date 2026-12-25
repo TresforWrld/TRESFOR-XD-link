@@ -85,6 +85,18 @@ background:linear-gradient(145deg,#3ee07f,#1eb85a);font-size:15px}
 footer{text-align:center;padding:42px 20px 34px;color:#82b193;font-size:13px;line-height:2}
 footer .warn{display:inline-flex;align-items:center;gap:8px;color:#ffd9a0}
 footer svg{width:15px;height:15px}
+footer a{color:var(--green);text-decoration:none;font-weight:600}
+.agree{display:flex;gap:11px;align-items:flex-start;margin:0 0 20px;padding:14px 15px;border-radius:14px;
+background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.55;color:#d7f3e1;cursor:pointer}
+.agree input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--green);cursor:pointer;padding:0}
+.agree a{color:var(--green);font-weight:700;text-decoration:none}
+.terms{max-width:720px;margin:44px auto 0;padding:0 20px}
+.terms .box{padding:24px;border-radius:20px;background:var(--glass);border:1px solid var(--line);
+backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.terms h2{font-size:22px;margin-bottom:14px;text-align:center}
+.terms p,.terms li{color:var(--muted);font-size:14px;line-height:1.7}
+.terms ul{margin:10px 0 10px 20px}
+.cta:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 </style>
 </head>
 <body>
@@ -113,10 +125,13 @@ footer svg{width:15px;height:15px}
       <button id="tabQr" onclick="showTab('qr')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> QR Code</button>
     </div>
 
+    <label class="agree" for="agreeTerms"><input type="checkbox" id="agreeTerms" onchange="toggleAgree()">
+      <span>I agree to the <a href="#terms">Terms of Use</a>. I am linking my own WhatsApp number and I will keep my SESSION_ID private.</span></label>
+
     <div id="panePair">
       <label for="number">WhatsApp number with country code</label>
       <input id="number" type="tel" placeholder="2607XXXXXXXX" autocomplete="tel">
-      <button class="cta" id="pairBtn" onclick="pair()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> Generate Pair Code</button>
+      <button class="cta" id="pairBtn" onclick="pair()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> Generate Pair Code</button>
       <div class="code" id="codeBox">
         <small>Your pair code</small>
         <div class="big" id="codeText">----</div>
@@ -128,7 +143,7 @@ footer svg{width:15px;height:15px}
     <div id="paneQr" style="display:none">
       <p style="color:var(--muted);font-size:14px;text-align:center;line-height:1.7">
       Scan with WhatsApp:<br><b style="color:#d7f3e1">Settings → Linked Devices → Link a Device</b></p>
-      <button class="cta" id="qrBtn" onclick="qr()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> Generate QR Code</button>
+      <button class="cta" id="qrBtn" onclick="qr()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> Generate QR Code</button>
       <div class="qrbox" id="qrBox"><img id="qrImg" alt="WhatsApp QR code">
       <small style="margin-top:12px">Point your phone camera at the code to link.</small></div>
     </div>
@@ -160,11 +175,28 @@ footer svg{width:15px;height:15px}
   <div class="step"><b class="n">4</b><p>Start the bot, send <b>.menu</b> and you are live.</p></div>
 </div>
 
+<section class="terms" id="terms">
+  <div class="box">
+    <h2>Terms of Use</h2>
+    <p>By linking your WhatsApp account to TRESFOR-XD you agree to the following:</p>
+    <ul>
+      <li>You may only link a WhatsApp number that belongs to you.</li>
+      <li>Your SESSION_ID gives full access to your WhatsApp account. Keep it private and never share it with anyone.</li>
+      <li>Do not use the bot for spam, bulk unsolicited messages, harassment, fraud or any unlawful activity.</li>
+      <li>Automated use of WhatsApp may lead to restrictions or a ban of your number. You use this service at your own risk.</li>
+      <li>The service is provided as-is, without warranty. Features may change or stop working at any time.</li>
+      <li>TRESFOR-XD is not affiliated with WhatsApp Inc. or Meta.</li>
+    </ul>
+    <p>If you do not agree with these terms, do not generate a pair code or QR code.</p>
+  </div>
+</section>
+
 <footer>
   <span class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.5v.01"/></svg> Never share your SESSION_ID — it is full access to your WhatsApp account.</span><br>
   Not affiliated with WhatsApp Inc. Use at your own risk.<br>
-  © 2026 ANICADE™ TECH · Tresfor Wrld<br>
-  &gt; *© ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ*
+  <a href="#terms">Terms of Use</a><br>
+  © 2026 ANICADE™ TECH<br>
+  © ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ
 </footer>
 </main>
 
@@ -177,12 +209,25 @@ function showTab(t){
   document.getElementById('tabPair').classList.toggle('active',t==='pair');
   document.getElementById('tabQr').classList.toggle('active',t==='qr');
 }
+function agreed(){return document.getElementById('agreeTerms').checked;}
+function toggleAgree(){
+  document.getElementById('pairBtn').disabled=!agreed();
+  document.getElementById('qrBtn').disabled=!agreed();
+  if(agreed())setMsg('','');
+}
+function requireAgree(){
+  if(agreed())return true;
+  setMsg('Please tick the box to agree to the Terms of Use first.','err');
+  document.getElementById('agreeTerms').focus();
+  return false;
+}
 function setMsg(text,cls){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+(cls||'');}
 function previewNote(e){
   return e.message;
   return e.message;
 }
 async function pair(){
+  if(!requireAgree())return;
   const btn=document.getElementById('pairBtn');
   const number=document.getElementById('number').value.replace(/\D/g,'');
   if(number.length<10){setMsg('Enter your number with country code, e.g. 2607XXXXXXXX','err');return;}
@@ -196,9 +241,10 @@ async function pair(){
     setMsg('Code ready — enter it in WhatsApp now.','ok');
     poll(data.id);
   }catch(e){setMsg(previewNote(e),'err');}
-  finally{btn.disabled=false;btn.innerHTML=btn.dataset.label;}
+  finally{btn.disabled=!agreed();btn.innerHTML=btn.dataset.label;}
 }
 async function qr(){
+  if(!requireAgree())return;
   const btn=document.getElementById('qrBtn');
   btn.disabled=true;btn.textContent='Generating QR…';
   try{
@@ -210,7 +256,7 @@ async function qr(){
     setMsg('Scan the QR code with WhatsApp.','ok');
     poll(data.id);
   }catch(e){setMsg(previewNote(e),'err');}
-  finally{btn.disabled=false;btn.innerHTML=btn.dataset.label;}
+  finally{btn.disabled=!agreed();btn.innerHTML=btn.dataset.label;}
 }
 function poll(id){
   clearInterval(pollTimer);
