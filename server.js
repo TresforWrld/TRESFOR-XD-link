@@ -26,7 +26,7 @@ function rateLimited(number) {
     return list.length > 3;
 }
 
-async function startPairing(number) {
+async function startPairing(number, wantQr = false) {
     const id = crypto.randomBytes(8).toString('hex');
     const dir = path.join(__dirname, 'sessions', id);
     fs.mkdirSync(dir, { recursive: true });
@@ -41,17 +41,18 @@ async function startPairing(number) {
         markOnlineOnConnect: false,
         generateHighQualityLinkPreview: false
     });
-    const entry = { status: 'waiting', sessionId: null, sock, dir, createdAt: Date.now() };
+    const entry = { status: 'waiting', sessionId: null, sock, dir, createdAt: Date.now(), qr: null };
     sessions.set(id, entry);
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect } = update;
+        const { connection, lastDisconnect, qr } = update;
+        if (qr) entry.qr = qr;
         if (connection === 'open') {
             try {
                 const creds = fs.readFileSync(path.join(dir, 'creds.json'));
                 entry.sessionId = 'TRESFOR-XD:~' + creds.toString('base64');
                 entry.status = 'linked';
-                await sock.sendMessage(`${number}@s.whatsapp.net`, {
+                if (number) await sock.sendMessage(`${number}@s.whatsapp.net`, {
                     text: '✅ *TRESFOR-XD linked successfully!*\n\nYour SESSION_ID is shown on the linking site. Keep it private — never share it.\n\n> *© ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ*'
                 }).catch(() => {});
             } catch (_) { entry.status = 'failed'; }
@@ -65,6 +66,13 @@ async function startPairing(number) {
             }
         }
     });
+    if (wantQr) {
+        for (let i = 0; i < 20 && !entry.qr; i++) {
+            await new Promise((r) => setTimeout(r, 500));
+        }
+        if (!entry.qr) throw new Error('QR not ready');
+        return { id, qr: entry.qr };
+    }
     // Request pairing code once socket is ready.
     await new Promise((r) => setTimeout(r, 1500));
     const code = await sock.requestPairingCode(number);
@@ -116,6 +124,15 @@ const server = http.createServer(async (req, res) => {
             }
         });
         return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/qr') {
+        try {
+            const result = await startPairing('', true);
+            return json(res, 200, result);
+        } catch (err) {
+            console.error('[QR]', err?.message || err);
+            return json(res, 500, { error: 'Could not generate QR. Try again.' });
+        }
     }
     const statusMatch = url.pathname.match(/^\/api\/status\/([a-f0-9]+)$/);
     if (req.method === 'GET' && statusMatch) {

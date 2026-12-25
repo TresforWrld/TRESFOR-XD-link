@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRESFOR-XD LINK | Session ID Generator — Pair Code & QR</title>
+<meta name="description" content="Link your WhatsApp device to TRESFOR-XD. Get your pairing code or scan QR and receive your SESSION_ID instantly.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#25d366;--dark:#04120a;--card:rgba(255,255,255,.045);--line:rgba(37,211,102,.35);--muted:#9fd8b4}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:#eaf7ef;min-height:100vh;
+background:radial-gradient(1100px 650px at 50% -10%,#14532d 0%,#071a10 55%,#030b06 100%)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;max-width:1100px;margin:auto}
+.brand{font-weight:800;font-size:20px;letter-spacing:1px}.brand span{color:var(--green)}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+.hero{text-align:center;padding:26px 20px 8px}
+.hero .logo{font-size:64px;filter:drop-shadow(0 10px 24px rgba(37,211,102,.45))}
+.hero h1{font-size:clamp(30px,6vw,46px);letter-spacing:1px}
+.hero h1 span{color:var(--green)}
+.hero p{color:var(--muted);margin-top:8px;font-size:16px}
+.badges{margin-top:14px}.badges i{font-style:normal;background:rgba(37,211,102,.12);border:1px solid var(--line);
+padding:5px 12px;border-radius:999px;font-size:12px;margin:0 4px;color:#c9f2d8}
+.wrap{max-width:520px;margin:26px auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px;
+box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.tabs{display:flex;background:rgba(0,0,0,.4);border-radius:14px;padding:5px;margin-bottom:22px}
+.tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--muted);
+font-size:16px;font-weight:700;cursor:pointer}
+.tabs button.active{background:var(--green);color:#04150a}
+label{font-size:13px;color:#c9ecd6;display:block;margin-bottom:7px}
+input{width:100%;padding:15px;border-radius:13px;border:1px solid rgba(255,255,255,.2);
+background:rgba(0,0,0,.4);color:#fff;font-size:18px;outline:none}
+input:focus{border-color:var(--green)}
+.cta{width:100%;padding:16px;margin-top:16px;border:0;border-radius:13px;background:var(--green);
+color:#04150a;font-size:17px;font-weight:800;cursor:pointer}
+.cta:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:14px;text-align:center;font-size:14px;min-height:20px}
+.err{color:#ff8a8a}.ok{color:var(--green)}
+.code{display:none;margin-top:20px;text-align:center;padding:20px;border:1.5px dashed var(--green);
+border-radius:16px;background:rgba(37,211,102,.07)}
+.code .big{font-size:38px;font-weight:800;letter-spacing:5px;color:var(--green)}
+.qrbox{display:none;margin-top:20px;text-align:center}
+.qrbox img{width:260px;height:260px;border-radius:16px;border:3px solid var(--green);background:#fff;padding:8px}
+.session{display:none;margin-top:20px}
+textarea{width:100%;height:110px;padding:12px;border-radius:13px;resize:none;
+border:1px solid var(--line);background:rgba(0,0,0,.45);color:#b9f5cf;font-size:11px;word-break:break-all}
+.grid{max-width:1100px;margin:34px auto;padding:0 18px;display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.feat{background:var(--card);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px}
+.feat .ic{font-size:30px}.feat h3{margin:10px 0 6px}.feat p{color:var(--muted);font-size:14px;line-height:1.6}
+.steps{max-width:760px;margin:10px auto 30px;padding:0 18px;color:#d8f3e2;line-height:2;font-size:15px}
+footer{text-align:center;padding:28px;color:#7fae8f;font-size:13px;line-height:1.9}
+footer a{color:var(--green);text-decoration:none}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">🤖 TRESFOR-<span>XD</span></div>
+  <div><a href="#link">Link</a><a href="#how">How it works</a>
+  <a href="https://github.com/TresforWrld/TRESFOR-XD" target="_blank">GitHub</a></div>
+</nav>
+
+<section class="hero">
+  <div class="logo">🤖</div>
+  <h1>TRESFOR-<span>XD</span> LINK</h1>
+  <p>Link your WhatsApp device and get your SESSION_ID instantly.</p>
+  <div class="badges"><i>⚡ Instant Pair Code</i><i>📷 QR Code</i><i>🔐 Private Session</i><i>🎮 450+ Commands</i></div>
+</section>
+
+<div class="wrap" id="link">
+  <div class="card">
+    <div class="tabs">
+      <button id="tabPair" class="active" onclick="showTab('pair')">🔢 Pair Code</button>
+      <button id="tabQr" onclick="showTab('qr')">📷 QR Code</button>
+    </div>
+
+    <div id="panePair">
+      <label for="number">Enter your WhatsApp number with country code</label>
+      <input id="number" type="tel" placeholder="2607XXXXXXXX" autocomplete="tel">
+      <button class="cta" id="pairBtn" onclick="pair()">🔗 Generate Pair Code</button>
+      <div class="code" id="codeBox">
+        <div>Your pair code will appear here</div>
+        <div class="big" id="codeText">----</div>
+        <div style="font-size:13px;margin-top:6px">Enter it in WhatsApp → Linked Devices → Link with phone number instead</div>
+      </div>
+    </div>
+
+    <div id="paneQr" style="display:none">
+      <p style="color:var(--muted);font-size:14px;text-align:center">Scan this QR code with your WhatsApp app:<br>
+      <b>Settings → Linked Devices → Link a Device</b></p>
+      <button class="cta" id="qrBtn" onclick="qr()">📷 Generate QR Code</button>
+      <div class="qrbox" id="qrBox"><img id="qrImg" alt="WhatsApp QR code"></div>
+    </div>
+
+    <p class="msg" id="msg"></p>
+
+    <div class="session" id="sessionBox">
+      <label>✅ Linked! Your SESSION_ID — keep it private, never share it!</label>
+      <textarea id="sessionText" readonly></textarea>
+      <button class="cta" onclick="copySession()">📋 Copy SESSION_ID</button>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="feat"><div class="ic">🎮</div><h3>Games vs Bot</h3><p>Tic-tac-toe, Connect 4, rock-paper-scissors, IT quiz with scores and leaderboards.</p></div>
+  <div class="feat"><div class="ic">🎓</div><h3>University Tools</h3><p>DocFind full PDFs, citations, GPA, dictionary, arXiv papers and assignment help.</p></div>
+  <div class="feat"><div class="ic">📥</div><h3>Downloaders</h3><p>TikTok, YouTube video &amp; music with cover art, Spotify, Instagram, Facebook — tap to choose format.</p></div>
+  <div class="feat"><div class="ic">🛡️</div><h3>Group Protection</h3><p>Antilink, anti-channel-forward, antidelete, view-once unlock, welcome &amp; history for new members.</p></div>
+  <div class="feat"><div class="ic">🤖</div><h3>AI + Mini Bot</h3><p>GPT/Gemini chat, AI photo styles, and your own TRESFOR-XD Mini bot for your friends.</p></div>
+  <div class="feat"><div class="ic">🍿</div><h3>Movies &amp; More</h3><p>Full movies as video files, couples profile pictures, autopoll and 450+ commands.</p></div>
+</div>
+
+<div class="steps" id="how">
+  <h2 style="text-align:center;margin-bottom:10px">🚀 Deploy Your Bot</h2>
+  1️⃣ <b>Fork</b> <a href="https://github.com/TresforWrld/TRESFOR-XD" target="_blank" style="color:var(--green)">TRESFOR-XD</a> on GitHub<br>
+  2️⃣ <b>Get your SESSION_ID</b> above with pair code or QR<br>
+  3️⃣ Deploy on Render / Railway / Katabump and set env <b>SESSION_ID</b> to your session string<br>
+  4️⃣ Start the bot, send <b>.menu</b> and enjoy 🎉
+</div>
+
+<footer>
+  ⚠️ Never share your SESSION_ID — it is full access to your WhatsApp account.<br>
+  Not affiliated with WhatsApp Inc. Use at your own risk.<br>
+  © 2026 ANICADE™ TECH • Tresfor Wrld<br>
+  &gt; *© ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴛʀᴇꜱꜰᴏʀ-xᴅ*
+</footer>
+
+<script>
+let pollTimer=null;
+function showTab(t){
+  document.getElementById('panePair').style.display=t==='pair'?'block':'none';
+  document.getElementById('paneQr').style.display=t==='qr'?'block':'none';
+  document.getElementById('tabPair').classList.toggle('active',t==='pair');
+  document.getElementById('tabQr').classList.toggle('active',t==='qr');
+}
+function setMsg(text,cls){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+(cls||'');}
+async function pair(){
+  const btn=document.getElementById('pairBtn');
+  const number=document.getElementById('number').value.replace(/\D/g,'');
+  if(number.length<10){setMsg('Enter your number with country code, e.g. 2607XXXXXXXX','err');return;}
+  btn.disabled=true;btn.textContent='⏳ Generating code...';
+  try{
+    const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Failed');
+    document.getElementById('codeText').textContent=data.code;
+    document.getElementById('codeBox').style.display='block';
+    setMsg('Code ready — enter it in WhatsApp now 👇','ok');
+    poll(data.id);
+  }catch(e){setMsg(previewNote(e),'err');}
+  finally{btn.disabled=false;btn.textContent='🔗 Generate Pair Code';}
+}
+async function qr(){
+  const btn=document.getElementById('qrBtn');
+  btn.disabled=true;btn.textContent='⏳ Generating QR...';
+  try{
+    const res=await fetch('/api/qr',{method:'POST'});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Failed');
+    document.getElementById('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=520x520&data='+encodeURIComponent(data.qr);
+    document.getElementById('qrBox').style.display='block';
+    setMsg('Scan the QR code with WhatsApp 👇','ok');
+    poll(data.id);
+  }catch(e){setMsg(previewNote(e),'err');}
+  finally{btn.disabled=false;btn.textContent='📷 Generate QR Code';}
+}
+function previewNote(e){
+  if(location.hostname.endsWith('github.io'))
+    return '👀 Preview mode: pairing works on the live Render deployment, not GitHub Pages.';
+  return e.message;
+}
+function poll(id){
+  clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    try{
+      const res=await fetch('/api/status/'+id);
+      const data=await res.json();
+      if(data.status==='linked'&&data.sessionId){
+        clearInterval(pollTimer);
+        document.getElementById('sessionText').value=data.sessionId;
+        document.getElementById('sessionBox').style.display='block';
+        setMsg('✅ Linked successfully! Copy your SESSION_ID below.','ok');
+      }else if(data.status==='failed'||data.status==='expired'){
+        clearInterval(pollTimer);
+        setMsg('Session expired. Generate a new code.','err');
+      }
+    }catch(_){}
+  },3000);
+}
+function copySession(){
+  const t=document.getElementById('sessionText');
+  t.select();navigator.clipboard?.writeText(t.value);
+  setMsg('📋 SESSION_ID copied!','ok');
+}
+</script>
+</body>
+</html>
