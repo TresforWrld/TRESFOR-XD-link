@@ -175,7 +175,7 @@ const server = http.createServer(async (req, res) => {
         if (!entry) return json(res, 404, { status: 'expired' });
         return json(res, 200, { status: entry.status, sessionId: entry.sessionId, qr: entry.qr });
     }
-    if (req.method === 'GET' && url.pathname === '/apk-download') {
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/apk-download') {
         return handleApkDownload(req, res, url);
     }
     res.writeHead(404, { 'Content-Type': 'text/plain' });

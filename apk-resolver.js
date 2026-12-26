@@ -1,8 +1,10 @@
 /* Fresh APK download resolver.
    GET /apk-download?package=<pkg>
    Resolves a fresh Uptodown signed file URL server-side at click time
-   (stored dw.uptodown token URLs expire / are IP-bound and 404), then
-   302-redirects straight to the file. No landing page, no ads.
+   (stored dw.uptodown token URLs expire / are IP-bound and 404 on the
+   user's phone), then PROXY-STREAMS the file through this domain.
+   The user is never redirected to any third-party site: the download
+   occurs in-site with Content-Disposition: attachment. Range supported.
    Falls back to APKPure's direct endpoint if Uptodown resolution fails. */
 const https = require('https');
 const crypto = require('crypto');
@@ -97,7 +99,35 @@ function rateLimited(ip) {
     const list = (hits.get(ip) || []).filter((t) => now - t < 60 * 1000);
     list.push(now);
     hits.set(ip, list);
-    return list.length > 30;
+    return list.length > 120;
+}
+
+let activeStreams = 0;
+const MAX_STREAMS = 8;
+
+// Fetch upstream server-side (same egress that minted the token, so the
+// IP-bound signed URL works), following redirects internally only.
+function fetchUpstream(target, rangeHeaders, redirects = 0) {
+    return new Promise((resolve, reject) => {
+        const req = https.get(target, {
+            agent,
+            timeout: 30000,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36',
+                'Accept': '*/*',
+                ...rangeHeaders
+            }
+        }, (res) => {
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 5) {
+                res.resume();
+                const next = new URL(res.headers.location, target).toString();
+                return resolve(fetchUpstream(next, rangeHeaders, redirects + 1));
+            }
+            resolve(res);
+        });
+        req.on('timeout', () => req.destroy(new Error('upstream timeout')));
+        req.on('error', reject);
+    });
 }
 
 async function handleApkDownload(req, res, url) {
@@ -110,14 +140,56 @@ async function handleApkDownload(req, res, url) {
         res.writeHead(429, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'too many requests' }));
     }
+    if (activeStreams >= MAX_STREAMS) {
+        res.writeHead(503, { 'Content-Type': 'application/json', 'Retry-After': '30' });
+        return res.end(JSON.stringify({ error: 'busy, try again in a moment' }));
+    }
+    const rangeHeaders = {};
+    if (req.headers.range) rangeHeaders.Range = req.headers.range;
+    if (req.headers['if-range']) rangeHeaders['If-Range'] = req.headers['if-range'];
     try {
-        const target = await resolvePackage(pkg);
-        res.writeHead(302, { 'Location': target, 'Cache-Control': 'no-store' });
-        res.end();
+        let upstream = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const target = await resolvePackage(pkg);
+            upstream = await fetchUpstream(target, rangeHeaders);
+            if ([403, 404, 410].includes(upstream.statusCode) && attempt === 0) {
+                // Signed URL expired/IP-bound: drop cache, mint fresh, retry.
+                upstream.resume();
+                cache.delete(pkg);
+                continue;
+            }
+            break;
+        }
+        if (!upstream || ![200, 206].includes(upstream.statusCode)) {
+            if (upstream) upstream.resume();
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'download unavailable, try again' }));
+        }
+        const headers = {
+            'Content-Type': 'application/vnd.android.package-archive',
+            'Content-Disposition': `attachment; filename="${pkg}.apk"`,
+            'Cache-Control': 'no-store',
+            'Accept-Ranges': upstream.headers['accept-ranges'] || 'bytes',
+            'X-Content-Type-Options': 'nosniff'
+        };
+        for (const h of ['content-length', 'content-range', 'etag', 'last-modified']) {
+            if (upstream.headers[h]) headers[h.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase())] = upstream.headers[h];
+        }
+        activeStreams++;
+        let done = false;
+        const finish = () => { if (!done) { done = true; activeStreams--; } };
+        res.on('close', () => { upstream.destroy(); finish(); });
+        upstream.on('end', finish);
+        upstream.on('error', () => { res.destroy(); finish(); });
+        res.writeHead(upstream.statusCode, headers);
+        if (req.method === 'HEAD') { upstream.resume(); finish(); return res.end(); }
+        upstream.pipe(res);
     } catch (err) {
         console.error('[APK-DOWNLOAD]', pkg, err?.message || err);
-        res.writeHead(502, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'download resolution failed, try again' }));
+        if (!res.headersSent) {
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'download failed, try again' }));
+        } else res.destroy();
     }
 }
 
