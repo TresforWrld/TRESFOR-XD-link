@@ -126,6 +126,21 @@ body{animation:pageIn .55s ease both}
 #linkMenu.open{transform:none}
 #linkMenu a:last-child{grid-column:auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+
+/* festive + sound */
+.garland{position:fixed;top:0;left:0;right:0;height:14px;z-index:70;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start}
+.garland i{width:7px;height:7px;border-radius:50%;margin-top:3px;animation:twinkle 1.8s ease-in-out infinite alternate}
+.garland i:nth-child(4n+1){background:#ff5a5a;box-shadow:0 0 10px #ff5a5a}
+.garland i:nth-child(4n+2){background:#ffd166;box-shadow:0 0 10px #ffd166;animation-delay:.4s}
+.garland i:nth-child(4n+3){background:#25d366;box-shadow:0 0 10px #25d366;animation-delay:.8s}
+.garland i:nth-child(4n){background:#4cc9f0;box-shadow:0 0 10px #4cc9f0;animation-delay:1.2s}
+@keyframes twinkle{from{opacity:.45;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
+#snow{position:fixed;inset:0;z-index:1;pointer-events:none}
+.festive-tag{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:#ffe9b8;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);backdrop-filter:blur(12px)}
+#soundBtn{width:40px;height:40px;border:1px solid rgba(37,211,102,.3);border-radius:11px;background:rgba(255,255,255,.05);color:#25d366;cursor:pointer;display:grid;place-items:center;transition:all .25s ease;margin-left:auto;margin-right:8px}
+#soundBtn:active{transform:scale(.94)}
+#soundBtn svg{width:19px;height:19px}
+@media(prefers-reduced-motion:reduce){.garland i{animation:none}#snow{display:none}}
 </style>
 </head>
 <body>
@@ -325,5 +340,42 @@ function copySession(){
 document.querySelectorAll('.cta').forEach(b=>b.dataset.label=b.innerHTML);
 </script>
 <script>(function(){var els=document.querySelectorAll('.hero,.card,.feat,.step,.terms .box');els.forEach(function(e){e.classList.add('reveal')});if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});els.forEach(function(e){io.observe(e)})}else{els.forEach(function(e){e.classList.add('in')})}})();</script>
+<script>(function(){
+/* festive garland + snow */
+var g=document.createElement('div');g.className='garland';g.setAttribute('aria-hidden','true');
+for(var i=0;i<28;i++){g.appendChild(document.createElement('i'))}document.body.appendChild(g);
+var hero=document.querySelector('.hero p');
+if(hero&&!document.querySelector('.festive-tag')){var t=document.createElement('div');t.className='festive-tag';t.textContent='🎄 Merry Christmas from ANICADE TECH';hero.after(t)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ var c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);var x=c.getContext('2d'),W,H,fl=[];
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+ for(var i=0;i<55;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.7,s:Math.random()*.7+.35,d:Math.random()*1.2-.6});
+ (function draw(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.75)';
+  fl.forEach(function(f){x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();f.y+=f.s;f.x+=f.d*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}if(f.x>W+4)f.x=-4;if(f.x<-4)f.x=W+4});
+  requestAnimationFrame(draw)})();
+}
+/* soft click sound, user-gesture only, mute toggle */
+var muted=localStorage.getItem('txd-sound')==='off',ac=null;
+var nav=document.querySelector('nav'),fab=document.getElementById('linkFab')||document.getElementById('fab');
+var btn=document.createElement('button');btn.id='soundBtn';btn.type='button';
+function icon(){btn.innerHTML=muted
+ ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>'
+ :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+ btn.setAttribute('aria-label',muted?'Unmute click sounds':'Mute click sounds');btn.title=muted?'Sound off':'Sound on'}
+icon();if(nav&&fab)nav.insertBefore(btn,fab);
+function pop(freq){if(muted)return;try{
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ if(ac.state==='suspended')ac.resume();
+ var o=ac.createOscillator(),gn=ac.createGain(),now=ac.currentTime;
+ o.type='sine';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(freq*1.35,now+.07);
+ gn.gain.setValueAtTime(.0001,now);gn.gain.exponentialRampToValueAtTime(.12,now+.012);gn.gain.exponentialRampToValueAtTime(.0001,now+.13);
+ o.connect(gn);gn.connect(ac.destination);o.start(now);o.stop(now+.14);}catch(e){}}
+btn.addEventListener('click',function(e){e.stopPropagation();muted=!muted;localStorage.setItem('txd-sound',muted?'off':'on');icon();if(!muted)pop(880)});
+document.addEventListener('click',function(e){
+ var el=e.target.closest('a,button,input,label,.tabs button');
+ if(!el||el===btn)return;
+ pop(el.closest('#linkMenu,#menu')?740:620);
+},true);
+})();</script>
 </body>
 </html>
