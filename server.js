@@ -133,6 +133,10 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end(fs.readFileSync(path.join(__dirname, 'public', 'index.html')));
     }
+    if (req.method === 'GET' && (url.pathname === '/api' || url.pathname === '/api.html')) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        return res.end(fs.readFileSync(path.join(__dirname, 'public', 'api.html')));
+    }
     if (req.method === 'POST' && url.pathname === '/api/pair') {
         let body = '';
         req.on('data', (c) => { body += c; if (body.length > 4096) req.destroy(); });
