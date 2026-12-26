@@ -162,6 +162,23 @@ nav{background:rgba(4,18,11,.72)!important;backdrop-filter:blur(24px) saturate(1
 @keyframes spin{to{transform:rotate(360deg)}}
 .ep-card{transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
 .ep-card:hover{transform:translateY(-4px) scale(1.005);box-shadow:0 28px 64px rgba(0,0,0,.5)}
+
+/* owner 2026-12-26: floating glass nav like main site, glass everywhere, visible pane animation */
+body{padding-top:76px}
+nav{position:fixed!important;top:10px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100% - 20px));margin:0!important;z-index:80!important;background:rgba(4,18,11,.55)!important;backdrop-filter:blur(20px) saturate(1.4)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;border:1px solid rgba(37,211,102,.32)!important;border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+#linkMenu{top:82px}
+.card,.feat,.step,.terms .box,.badges i,.agree,.code,.qrbox,footer{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
+footer{border:1px solid rgba(255,255,255,.1);border-radius:20px;margin:26px auto 14px;width:calc(100% - 36px)}
+.tabs{overflow:hidden}
+.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:11px;background:linear-gradient(145deg,#3ee07f,#1eb85a);box-shadow:0 8px 22px rgba(37,211,102,.35);transition:transform .45s cubic-bezier(.2,.9,.25,1.15)}
+.tabs.qr::before{transform:translateX(100%)}
+.tabs button{background:transparent!important;transition:color .3s ease,transform .3s ease}
+.tabs button.active{color:#04150a}
+#panePair,#paneQr{transition:opacity .32s ease,transform .32s cubic-bezier(.2,.9,.25,1);will-change:opacity,transform}
+.pane-enter{animation:paneInVisible .55s cubic-bezier(.2,.9,.25,1.12) both!important}
+@keyframes paneInVisible{0%{opacity:0;transform:translateX(var(--pane-x,42px)) scale(.94)}55%{opacity:1}100%{opacity:1;transform:none}}
+.pane-leave{opacity:0!important;transform:translateX(var(--pane-out,-42px)) scale(.94)!important}
+@media(max-width:640px){body{padding-top:70px}nav{top:8px;width:calc(100% - 16px);min-height:52px;padding:10px 14px}#linkMenu{top:74px;right:8px}}
 </style>
 </head>
 <body>
@@ -275,11 +292,11 @@ function showTab(t){
   const from=document.getElementById(currentTab==='pair'?'panePair':'paneQr');
   const to=document.getElementById(t==='pair'?'panePair':'paneQr');
   const dir=t==='qr'?1:-1;
-  from.style.opacity='0';from.style.transform='translateX('+(-18*dir)+'px) scale(.985)';
-  setTimeout(()=>{from.style.display='none';from.style.opacity='';from.style.transform='';
-    to.style.display='block';to.style.setProperty('--pane-x',(18*dir)+'px');
+  from.style.setProperty('--pane-out',(-42*dir)+'px');from.classList.add('pane-leave');document.querySelector('.tabs').classList.toggle('qr',t==='qr');
+  setTimeout(()=>{from.style.display='none';from.classList.remove('pane-leave');
+    to.style.display='block';to.style.setProperty('--pane-x',(42*dir)+'px');
     to.classList.remove('pane-enter');void to.offsetWidth;to.classList.add('pane-enter');
-  },190);
+  },320);
   document.getElementById('tabPair').classList.toggle('active',t==='pair');
   document.getElementById('tabQr').classList.toggle('active',t==='qr');
   currentTab=t;
@@ -375,7 +392,7 @@ document.querySelectorAll('.cta').forEach(b=>b.dataset.label=b.innerHTML);
 var g=document.createElement('div');g.className='garland';g.setAttribute('aria-hidden','true');
 for(var i=0;i<28;i++){g.appendChild(document.createElement('i'))}document.body.appendChild(g);
 var hero=document.querySelector('.hero p');
-if(hero&&!document.querySelector('.festive-tag')){var t=document.createElement('div');t.className='festive-tag';t.textContent='🎄 Merry Christmas from ANICADE TECH';hero.after(t)}
+/* festive decorations only, no message tag */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  var c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);var x=c.getContext('2d'),W,H,fl=[];
  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
