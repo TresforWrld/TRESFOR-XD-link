@@ -127,7 +127,7 @@ footer{margin-bottom:14px}
 
 <section class="glass reveal"><div class="status"><span class="dot" id="dot"></span><b id="statusText">Checking live status…</b>
 <small id="statusDetail">Pinging the API documentation now.</small></div>
-<div class="btns"><a class="btn primary" href="https://tresforwrld.github.io/TRESFOR-XD-API/" target="_blank" rel="noopener">OPEN DOCS</a>
+<div class="btns"><a class="btn primary" href="https://anicadetech.xyz/bots/api" target="_blank" rel="noopener">OPEN DOCS</a>
 <a class="btn ghost" href="https://github.com/TresforWrld/TRESFOR-XD-API" target="_blank" rel="noopener">GITHUB</a></div></section>
 
 <h2>Endpoints</h2><p class="sub" style="text-align:left;margin:0 0 6px">Tap <b style="color:#25d366">Try</b> to run a live fetch and see the response, status and time — right here.</p>
@@ -158,7 +158,7 @@ var EPS=[
 ["GET","/api/anime","Anime image — category=waifu|neko|...","/api/anime?category=waifu"],
 ["GET","/api/logo","Text logo image — style=neon|gold|fire|ice","/api/logo?text=TRESFOR-XD&style=neon"]];
 
-var DOCS='https://tresforwrld.github.io/TRESFOR-XD-API/';
+var DOCS='https://anicadetech.xyz/bots/api';
 function esc(x){return String(x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 async function tryEp(e,btn){
  var term=document.getElementById('terminal'),hint=document.getElementById('termHint');
@@ -196,12 +196,12 @@ els.forEach(function(e){io.observe(e)})}else{els.forEach(function(e){e.classList
 
 (function(){var dot=document.getElementById('dot'),txt=document.getElementById('statusText'),det=document.getElementById('statusDetail');
 var t0=Date.now();
-fetch('https://tresforwrld.github.io/TRESFOR-XD-API/',{cache:'no-store'}).then(function(r){
+fetch('https://anicadetech.xyz/bots/api',{cache:'no-store'}).then(function(r){
 var ms=Date.now()-t0,when=new Date().toLocaleTimeString();
 if(r.ok){dot.className='dot live';txt.textContent='Docs live — API server deploying soon';
 det.textContent='Documentation reachable (HTTP '+r.status+', '+ms+'ms, checked '+when+'). Endpoint paths below run on the API domain once the server is deployed; keys are issued by ANICADE TECH.';}
 else{dot.className='dot down';txt.textContent='Docs returned HTTP '+r.status;det.textContent='Checked '+when+'. Try Open Docs, or check back shortly.';}
-}).catch(function(){return fetch('https://tresforwrld.github.io/TRESFOR-XD-API/',{mode:'no-cors',cache:'no-store'}).then(function(){
+}).catch(function(){return fetch('https://anicadetech.xyz/bots/api',{mode:'no-cors',cache:'no-store'}).then(function(){
 dot.className='dot live';txt.textContent='Docs live — API server deploying soon';
 det.textContent='Documentation reachable, checked '+new Date().toLocaleTimeString()+'. Endpoint paths below run on the API domain once the server is deployed; keys are issued by ANICADE TECH.';
 }).catch(function(){dot.className='dot down';txt.textContent='Could not reach docs from your network';
