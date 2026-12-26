@@ -179,6 +179,17 @@ footer{border:1px solid rgba(255,255,255,.1);border-radius:20px;margin:26px auto
 @keyframes paneInVisible{0%{opacity:0;transform:translateX(var(--pane-x,42px)) scale(.94)}55%{opacity:1}100%{opacity:1;transform:none}}
 .pane-leave{opacity:0!important;transform:translateX(var(--pane-out,-42px)) scale(.94)!important}
 @media(max-width:640px){body{padding-top:70px}nav{top:8px;width:calc(100% - 16px);min-height:52px;padding:10px 14px}#linkMenu{top:74px;right:8px}}
+
+/* owner 2026-12-26: no blank scroll below footer.
+   pageIn must be opacity-only: a retained body transform makes fixed
+   glow/snow layers size to the document and extends scroll height. */
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+html{overscroll-behavior-y:none}
+html,body{overflow-x:clip}
+body{animation:pageIn .55s ease both;min-height:100dvh;padding-bottom:0}
+main{padding-bottom:0}
+footer{margin-bottom:14px}
+#snow{width:100vw;height:100dvh}
 </style>
 </head>
 <body>
