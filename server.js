@@ -15,6 +15,7 @@ const {
     DisconnectReason
 } = require('@whiskeysockets/baileys');
 
+const { handleApkDownload } = require('./apk-resolver');
 const PORT = process.env.PORT || 3000;
 const sessions = new Map();
 const pairAttempts = new Map();
@@ -173,6 +174,9 @@ const server = http.createServer(async (req, res) => {
         const entry = sessions.get(statusMatch[1]);
         if (!entry) return json(res, 404, { status: 'expired' });
         return json(res, 200, { status: entry.status, sessionId: entry.sessionId, qr: entry.qr });
+    }
+    if (req.method === 'GET' && url.pathname === '/apk-download') {
+        return handleApkDownload(req, res, url);
     }
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
