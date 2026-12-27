@@ -1,13 +1,12 @@
 {
-  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.9.apk",
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Splash fixed — no more black screen on open",
-    "Update prompt now appears automatically when a new version is ready",
-    "Notifications fixed, with Anime News alerts and new A icon"
+    "Update download fixed \u2014 fresh verified file every time, with automatic retry",
+    "If an update file doesn't match, the app now tells you why and retries once"
   ],
-  "versionCode": 26,
-  "versionName": "2.0.8",
-  "apkSha256": "412ad77804b9a5107b208867cba1513357b670aacbb7d6f8c062104d684977df"
+  "versionCode": 27,
+  "versionName": "2.0.9",
+  "apkSha256": "e9b1473ee43e63158a5c626ebbb5cf90d74ba37fe35e5067b6f987c5d8ea477e"
 }
