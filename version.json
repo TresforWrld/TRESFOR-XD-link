@@ -3,10 +3,10 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Smoother opening splash, no glitches",
-    "Home slider and falling snow no longer blink or freeze",
-    "Appearance is fixed ANICADE theme, gold removed"
+    "New metallic ANIME ANICADE video splash screen",
+    "Tap to skip - the app loads behind it",
+    "Faster, smoother startup on every platform"
   ],
-  "versionCode": 21,
-  "versionName": "2.0.3"
+  "versionCode": 22,
+  "versionName": "2.0.4"
 }
