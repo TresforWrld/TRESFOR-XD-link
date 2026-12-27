@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "New metallic ANIME ANICADE video splash in higher quality",
-    "Sharper HD posters and hero banners - no more blurry images",
-    "Tap to skip splash - the app loads behind it"
+    "Pure black startup - video splash plays immediately, no blue screen",
+    "Splash cannot be skipped and app opens straight into app UI - no website flash",
+    "Settings reorganised into tap-to-open categories"
   ],
-  "version": "2.0.5",
-  "versionCode": 23
+  "version": "2.0.6",
+  "versionCode": 24
 }
