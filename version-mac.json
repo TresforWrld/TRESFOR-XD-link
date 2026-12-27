@@ -2,10 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
-    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
+    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
+    "Splash plays properly with no black screen, and no blank screen after it",
+    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
   ],
-  "version": "2.0.11",
-  "versionCode": 29,
-  "sha256": "45fa2ddbddad9f3d447c2b23b6c14da298d7988f9a0778ef715c8bc2b30b36df"
+  "version": "2.0.12",
+  "versionCode": 30,
+  "sha256": "dffb79f61a82851ccf4f6db3f1d5f600780a53f595c581991ffb1f0e355f570b"
 }

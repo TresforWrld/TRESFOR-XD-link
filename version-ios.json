@@ -2,10 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "mandatory": false,
   "releaseNotes": [
-    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
-    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
+    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
+    "Splash plays properly with no black screen, and no blank screen after it",
+    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
   ],
-  "version": "2.0.11",
-  "versionCode": 29,
-  "sha256": "95ad3793fa9897a664fe99b04ba2e111e7b3e7f70a5801de0f85bd17ace4afa9"
+  "version": "2.0.12",
+  "versionCode": 30,
+  "sha256": "81e6498e054702f6be8e6c21c687ab327e105a917c7e014fbbfe979e168eb256"
 }

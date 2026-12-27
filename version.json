@@ -1,12 +1,13 @@
 {
-  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.11.apk",
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.12.apk",
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
-    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
+    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
+    "Splash plays properly with no black screen, and no blank screen after it",
+    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
   ],
-  "versionCode": 29,
-  "versionName": "2.0.11",
-  "apkSha256": "38610cf7752b29bc0ded8ce25b4ab87bdf14be698979c54967ddc7825985b08f"
+  "versionCode": 30,
+  "versionName": "2.0.12",
+  "apkSha256": "24dc64812590b710242c7f8158a34ca73580313f0335fe1b8f539479ac82e6f5"
 }
