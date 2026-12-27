@@ -1,11 +1,10 @@
 {
-  "version": "2.5",
-  "versionCode": 16,
+  "version": "2.6",
+  "versionCode": 17,
   "mandatory": false,
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "releaseNotes": [
-    "Smooth momentum scrolling everywhere - flick and it keeps going",
-    "Glass bottom navigation with a sliding selection that travels through every icon",
-    "New Anicade handwriting splash when the app opens"
+    "New splash: Anicade handwriting over a blurred blue/black backdrop, app opens after it finishes",
+    "Bottom navigation now matches the top bar colour, with a blue glass selection"
   ]
 }
