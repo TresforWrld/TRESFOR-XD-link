@@ -2,11 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Offline access to your library and recent anime",
-    "Improved update experience",
-    "Bug fixes and performance improvements"
+    "Splash fixed — no more black screen on open",
+    "Update prompt now appears automatically when a new version is ready",
+    "Notifications fixed, with Anime News alerts and new A icon"
   ],
-  "version": "2.0.7",
-  "versionCode": 25,
-  "sha256": "f54b1068127b889454ff27e5f5e1f74a0a5cb84ac95104e1820a185cbab6d308"
+  "version": "2.0.8",
+  "versionCode": 26,
+  "sha256": "debd3260130fbfae037e195a4c2cd845db94530373314dfcff0860184d08e28f"
 }
