@@ -1,12 +1,12 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
+  "versionCode": 8,
+  "versionName": "1.7",
   "mandatory": false,
   "minVersionCode": 1,
   "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
   "releaseNotes": [
-    "Email verification and sign-in links now open and finish inside the app",
-    "No more loading loop after verifying your email or resetting your password",
-    "Your session stays saved on this device"
+    "Removed the top loading bar",
+    "Google sign-in now opens in the app window and brings you back - no popup",
+    "Sign-in errors now show the exact reason, and your session stays saved"
   ]
 }
