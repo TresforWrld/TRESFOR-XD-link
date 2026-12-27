@@ -209,6 +209,16 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="anicade-windows.zip"', 'Content-Length': zip.length });
         return res.end(req.method === 'HEAD' ? undefined : zip);
     }
+    if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/downloads/version-mac.json' || url.pathname === '/downloads/version-ios.json')) {
+        const body = fs.readFileSync(path.join(__dirname, url.pathname.split('/').pop()));
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-mac.zip') {
+        const zip = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-mac.b64'), 'utf8'), 'base64');
+        res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="anicade-mac.zip"', 'Content-Length': zip.length });
+        return res.end(req.method === 'HEAD' ? undefined : zip);
+    }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-ios.mobileconfig') {
         const body = fs.readFileSync(path.join(__dirname, 'anicade-ios.mobileconfig'));
         res.writeHead(200, { 'Content-Type': 'application/x-apple-aspen-config', 'Content-Disposition': 'attachment; filename="anicade-ios.mobileconfig"', 'Content-Length': body.length });

@@ -1,0 +1,11 @@
+{
+  "version": "2.2",
+  "versionCode": 13,
+  "mandatory": false,
+  "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
+  "releaseNotes": [
+    "Synced to v2.2 across Android, Windows, Mac and iOS",
+    "Google sign-in and in-app verification fixes",
+    "Smooth transitions and animated bottom navigation"
+  ]
+}
