@@ -2,11 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Water-drop splash: a drop falls, splashes, then Anicade types in glass letters",
-    "Bottom navigation: selected icon lifts higher with a lazy bounce; pill dissolves on account/notifications",
-    "Notifications open full page, released anime only",
-    "Push notifications for updates and new releases, even when app is closed"
+    "New Settings section: tap the gear for notifications, theme, playback and account",
+    "Allow notifications from Settings, choose new episodes or app updates",
+    "Themes and accent colours, reduce motion and splash controls",
+    "Playback defaults, data saver, clear cache and check for updates"
   ],
-  "version": "2.0.1",
-  "versionCode": 19
+  "version": "2.0.2",
+  "versionCode": 20
 }
