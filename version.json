@@ -3,10 +3,11 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "New typing splash: a dot drops in and Anicade types itself",
-    "Bottom navigation now magnifies like a dock - icons lift as the selection travels",
-    "Glass top icons, cleaner update prompt inside the app only"
+    "Water-drop splash: a drop falls, splashes, then Anicade types in glass letters",
+    "Bottom navigation: selected icon lifts higher with a lazy bounce; pill dissolves on account/notifications",
+    "Notifications open full page, released anime only",
+    "Push notifications for updates and new releases, even when app is closed"
   ],
-  "versionCode": 18,
-  "versionName": "2.7"
+  "versionCode": 19,
+  "versionName": "2.0.1"
 }
