@@ -1,11 +1,11 @@
 {
-  "version": "2.3",
-  "versionCode": 14,
+  "version": "2.4",
+  "versionCode": 15,
   "mandatory": false,
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "releaseNotes": [
-    "Homepage and search fixed \u2014 sections load even when data servers are slow",
-    "Glass UI + HD posters across website and app",
-    "Custom ANIME ANICADE update screen, no system prompt"
+    "Watch and download anime in HD for free \u2014 Android, iOS, Windows and Mac",
+    "Refreshed app listing: new banner, screenshots and description",
+    "Glass UI, HD posters and smooth transitions everywhere"
   ]
 }
