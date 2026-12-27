@@ -3,10 +3,11 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Pure black startup - video splash plays immediately, no blue screen",
-    "Splash cannot be skipped and app opens straight into app UI - no website flash",
-    "Settings reorganised into tap-to-open categories"
+    "Offline access to your library and recent anime",
+    "Improved update experience",
+    "Bug fixes and performance improvements"
   ],
-  "versionCode": 24,
-  "versionName": "2.0.6"
+  "versionCode": 25,
+  "versionName": "2.0.7",
+  "apkSha256": "d6f262986b012a57651a1f386d186228a3a71bfe353c895d1fd87aeee975e251"
 }
