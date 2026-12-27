@@ -1,1 +1,12 @@
-{"apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk", "mandatory": false, "minVersionCode": 1, "releaseNotes": ["Fixed app closing on open (v2.1 startup crash) \u2014 please update", "Google sign-in with Android account picker", "Smooth transitions across the website and app"], "versionCode": 13, "versionName": "2.2"}
+{
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
+  "mandatory": false,
+  "minVersionCode": 1,
+  "releaseNotes": [
+    "Homepage and search fixed \u2014 sections load even when data servers are slow",
+    "Glass UI + HD posters across website and app",
+    "Custom ANIME ANICADE update screen, no system prompt"
+  ],
+  "versionCode": 14,
+  "versionName": "2.3"
+}
