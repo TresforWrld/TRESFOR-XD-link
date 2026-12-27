@@ -2,11 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "mandatory": false,
   "releaseNotes": [
-    "Splash fixed — no more black screen on open",
-    "Update prompt now appears automatically when a new version is ready",
-    "Notifications fixed, with Anime News alerts and new A icon"
+    "Update download fixed \u2014 fresh verified file every time, with automatic retry",
+    "If an update file doesn't match, the app now tells you why and retries once"
   ],
-  "version": "2.0.8",
-  "versionCode": 26,
-  "sha256": "09af4afacd77d227dc1f14a4390e3260bc7c9fce6a298a50ec9aa9cf7daddbaa"
+  "version": "2.0.9",
+  "versionCode": 27,
+  "sha256": "a24f4bb1f3026bdbf6a5bfe12fc3a93414815654f36e48d8e7ad58fc3827078f"
 }
