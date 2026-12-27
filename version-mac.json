@@ -1,10 +1,11 @@
 {
-  "version": "2.6",
-  "versionCode": 17,
+  "version": "2.7",
+  "versionCode": 18,
   "mandatory": false,
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "releaseNotes": [
-    "New splash: Anicade handwriting over a blurred blue/black backdrop, app opens after it finishes",
-    "Bottom navigation now matches the top bar colour, with a blue glass selection"
+    "New typing splash: a dot drops in and Anicade types itself",
+    "Bottom navigation now magnifies like a dock - icons lift as the selection travels",
+    "Glass top icons, cleaner update prompt inside the app only"
   ]
 }
