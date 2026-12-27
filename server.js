@@ -18,6 +18,7 @@ const {
 const { handleApkDownload, handleApkFile } = require('./apk-resolver');
 const { recordDownload, isDownloadStart, handleCounts } = require('./apk-counts');
 const checkout = require('./checkout');
+const telegramBot = require('./telegram-bot');
 const PORT = process.env.PORT || 3000;
 const sessions = new Map();
 const pairAttempts = new Map();
@@ -322,6 +323,7 @@ const server = http.createServer(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/apk-counts' || url.pathname === '/apk-counts/top')) {
         return handleCounts(req, res, url);
     }
+    if (await telegramBot.handle(req, res, url)) return;
     if (await checkout.handle(req, res, url)) return;
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
