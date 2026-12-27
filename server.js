@@ -17,6 +17,7 @@ const {
 
 const { handleApkDownload, handleApkFile } = require('./apk-resolver');
 const { recordDownload, isDownloadStart, handleCounts } = require('./apk-counts');
+const checkout = require('./checkout');
 const PORT = process.env.PORT || 3000;
 const sessions = new Map();
 const pairAttempts = new Map();
@@ -144,7 +145,7 @@ const server = http.createServer(async (req, res) => {
     // Allow the Firebase-hosted mirror of the page to call this API.
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range, If-Range');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range, If-Range, Authorization, X-Api-Key');
     res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Content-Disposition, Accept-Ranges');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     const url = new URL(req.url, 'http://localhost');
@@ -321,6 +322,7 @@ const server = http.createServer(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/apk-counts' || url.pathname === '/apk-counts/top')) {
         return handleCounts(req, res, url);
     }
+    if (await checkout.handle(req, res, url)) return;
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
 });
