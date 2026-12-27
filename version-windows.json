@@ -2,10 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Pure black startup - video splash plays immediately, no blue screen",
-    "Splash cannot be skipped and app opens straight into app UI - no website flash",
-    "Settings reorganised into tap-to-open categories"
+    "Offline access to your library and recent anime",
+    "Improved update experience",
+    "Bug fixes and performance improvements"
   ],
-  "version": "2.0.6",
-  "versionCode": 24
+  "version": "2.0.7",
+  "versionCode": 25,
+  "sha256": "b25774522e6820227e108301ba95491a94bf0280647bb993c02af519cdbf5f1d"
 }
