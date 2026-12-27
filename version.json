@@ -1,10 +1,10 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
+  "versionCode": 10,
+  "versionName": "1.9",
   "mandatory": false,
   "minVersionCode": 1,
   "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
   "releaseNotes": [
-    "Fixed Google sign-in: after choosing your account it now finishes and brings you back signed in"
+    "Package name is now animeanicade.app \u2014 uninstall the old app first, then install this one (your account and watch data stay safe online)"
   ]
 }

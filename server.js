@@ -183,7 +183,7 @@ const server = http.createServer(async (req, res) => {
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade.apk') {
-        if (isDownloadStart(req)) recordDownload('xyz.anicade.anime', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
+        if (isDownloadStart(req)) recordDownload('animeanicade.app', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const apk = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-apk.b64'), 'utf8'), 'base64');
         const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
         if (range) {
