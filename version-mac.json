@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Update download fixed \u2014 fresh verified file every time, with automatic retry",
-    "If an update file doesn't match, the app now tells you why and retries once"
+    "Splash fixed \u2014 the opening animation plays again, no more black screen",
+    "Your download count now shows on the ANICADE APK store listing"
   ],
-  "version": "2.0.9",
-  "versionCode": 27,
-  "sha256": "38a707cbce7c96d225d6ebf0ef0b44a7636d3efb9ae15f123dc2f7493d27bbbd"
+  "version": "2.0.10",
+  "versionCode": 28,
+  "sha256": "709b7651da4f078fe2624359320ad5f03d2fa101dfca74fe21fa58ff7fc6b0d9"
 }

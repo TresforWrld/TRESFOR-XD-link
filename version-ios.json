@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "mandatory": false,
   "releaseNotes": [
-    "Update download fixed \u2014 fresh verified file every time, with automatic retry",
-    "If an update file doesn't match, the app now tells you why and retries once"
+    "Splash fixed \u2014 the opening animation plays again, no more black screen",
+    "Your download count now shows on the ANICADE APK store listing"
   ],
-  "version": "2.0.9",
-  "versionCode": 27,
-  "sha256": "a24f4bb1f3026bdbf6a5bfe12fc3a93414815654f36e48d8e7ad58fc3827078f"
+  "version": "2.0.10",
+  "versionCode": 28,
+  "sha256": "87284cff16b23e95f791cc2ad84b07489cff79ca00386de55c72daccd30ec852"
 }

@@ -1,12 +1,12 @@
 {
-  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.9.apk",
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.10.apk",
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Update download fixed \u2014 fresh verified file every time, with automatic retry",
-    "If an update file doesn't match, the app now tells you why and retries once"
+    "Splash fixed \u2014 the opening animation plays again, no more black screen",
+    "Your download count now shows on the ANICADE APK store listing"
   ],
-  "versionCode": 27,
-  "versionName": "2.0.9",
-  "apkSha256": "e9b1473ee43e63158a5c626ebbb5cf90d74ba37fe35e5067b6f987c5d8ea477e"
+  "versionCode": 28,
+  "versionName": "2.0.10",
+  "apkSha256": "0d87c63957ec64e6e0e56306abe89fbe2e8e4a5915a461151cfad08be7df2053"
 }
