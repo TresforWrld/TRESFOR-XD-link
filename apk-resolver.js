@@ -5,7 +5,16 @@
    user's phone), then PROXY-STREAMS the file through this domain.
    The user is never redirected to any third-party site: the download
    occurs in-site with Content-Disposition: attachment. Range supported.
-   Falls back to APKPure's direct endpoint if Uptodown resolution fails. */
+   Falls back to APKPure's direct endpoint if Uptodown resolution fails.
+
+   AUTO-UPDATE: the stored appId/fileId in apk-sources.json pin one file
+   version, so before minting a token we re-scrape the app's Uptodown
+   source page for the CURRENT latest app/file id (cached 6h per package,
+   stored ids are the fallback on any scrape failure). A new release is
+   therefore served automatically, with no redeploy and no catalog
+   refresh needed for the download itself. The catalog refresh script
+   (anicadetech-site/tools/refresh-apk-catalog.py) keeps the displayed
+   version/size/updated metadata and the stored ids in sync. */
 const https = require('https');
 const crypto = require('crypto');
 const sources = require('./apk-sources.json');
@@ -18,11 +27,15 @@ const CLIENT_VERSION = process.env.UPTODOWN_CLIENT_VERSION || '739';
 // it, so auth + downloadUrl must reuse the same connection.
 const agent = new https.Agent({ keepAlive: true, maxSockets: 4 });
 const cache = new Map(); // pkg -> {url, at}
+const latestIds = new Map(); // pkg -> {appId, fileId, at} scraped latest
+const LATEST_TTL_MS = 6 * 60 * 60 * 1000;
 const hits = new Map(); // ip -> [timestamps]
 
-function request(method, url, headers, body) {
+function request(method, url, headers, body, useAgent = true) {
     return new Promise((resolve, reject) => {
-        const req = https.request(url, { method, headers, agent, timeout: 20000 }, (res) => {
+        const opts = { method, headers, timeout: 20000 };
+        if (useAgent) opts.agent = agent;
+        const req = https.request(url, opts, (res) => {
             let data = '';
             res.setEncoding('utf8');
             res.on('data', (c) => { data += c; if (data.length > 2e6) req.destroy(); });
@@ -35,18 +48,50 @@ function request(method, url, headers, body) {
     });
 }
 
-async function uptodownFileUrl(entry) {
-    let appId = entry.appId, fileId = entry.fileId;
-    if (!appId || !fileId) {
+function parseLatestIds(html) {
+    const m = String(html || '').match(/data-app-id="(\d+)"\s+data-file-id="(\d+)"/)
+        || String(html || '').match(/data-code="(\d+)"[^>]*data-file-id="(\d+)"/);
+    return m ? { appId: m[1], fileId: m[2] } : null;
+}
+
+// Current latest app/file id from the source page (6h cache per package).
+// Any failure returns the stored ids, so downloads never break because
+// the metadata scrape did. A scraped fileId older than the stored one is
+// ignored (variant switch / stale page), matching the refresh script.
+async function latestEntryIds(pkg, entry) {
+    const stored = { appId: entry.appId, fileId: entry.fileId };
+    if (!entry.source) return stored;
+    const hit = latestIds.get(pkg);
+    if (hit && Date.now() - hit.at < LATEST_TTL_MS) return hit;
+    try {
+        // Plain request (no keep-alive agent): only the eAPI auth +
+        // downloadUrl pair must share a connection/egress IP.
         const page = await request('GET', entry.source, {
             'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36'
-        });
+        }, null, false);
         if (page.status !== 200) throw new Error('source page ' + page.status);
-        const m = page.body.match(/data-app-id="(\d+)"\s+data-file-id="(\d+)"/)
-            || page.body.match(/data-code="(\d+)"[^>]*data-file-id="(\d+)"/);
-        if (!m) throw new Error('app/file id not found');
-        [, appId, fileId] = m;
+        const scraped = parseLatestIds(page.body);
+        if (!scraped) throw new Error('app/file id not found');
+        if (stored.fileId && Number(scraped.fileId) < Number(stored.fileId)) {
+            throw new Error('scraped fileId older than stored');
+        }
+        const fresh = { ...scraped, at: Date.now() };
+        latestIds.set(pkg, fresh);
+        if (stored.fileId && scraped.fileId !== String(stored.fileId)) {
+            console.log('[APK-LATEST]', pkg, 'fileId', stored.fileId, '->', scraped.fileId);
+        }
+        return fresh;
+    } catch (err) {
+        console.error('[APK-LATEST]', pkg, err?.message || err, '(using stored ids)');
+        // Cache the fallback briefly so a blocked source is not hammered.
+        latestIds.set(pkg, { ...stored, at: Date.now() - LATEST_TTL_MS + 15 * 60 * 1000 });
+        return stored;
     }
+}
+
+async function uptodownFileUrl(pkg, entry) {
+    const { appId, fileId } = await latestEntryIds(pkg, entry);
+    if (!appId || !fileId) throw new Error('app/file id not found');
     for (let attempt = 0; attempt < 3; attempt++) {
         const identifier = crypto.randomBytes(16).toString('hex');
         const ts = String(Math.floor(Date.now() / 1000));
@@ -84,7 +129,7 @@ async function resolvePackage(pkg) {
     if (hit && Date.now() - hit.at < 90 * 1000) return hit.url;
     let url = null;
     if (entry.source) {
-        try { url = await uptodownFileUrl(entry); }
+        try { url = await uptodownFileUrl(pkg, entry); }
         catch (err) { console.error('[APK-RESOLVE]', pkg, err?.message || err); url = null; }
     }
     if (!url) {
@@ -287,4 +332,4 @@ async function handleApkFile(req, res, url) {
     }
 }
 
-module.exports = { handleApkDownload, handleApkFile, resolvePackage };
+module.exports = { handleApkDownload, handleApkFile, resolvePackage, parseLatestIds, latestEntryIds };
