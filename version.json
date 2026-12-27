@@ -1,12 +1,10 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
+  "versionCode": 9,
+  "versionName": "1.8",
   "mandatory": false,
   "minVersionCode": 1,
   "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
   "releaseNotes": [
-    "Removed the top loading bar",
-    "Google sign-in now opens in the app window and brings you back - no popup",
-    "Sign-in errors now show the exact reason, and your session stays saved"
+    "Fixed Google sign-in: after choosing your account it now finishes and brings you back signed in"
   ]
 }
