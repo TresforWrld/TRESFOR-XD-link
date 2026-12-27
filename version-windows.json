@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "mandatory": false,
   "releaseNotes": [
-    "New metallic ANIME ANICADE video splash screen",
-    "Tap to skip - the app loads behind it",
-    "Faster, smoother startup on every platform"
+    "New metallic ANIME ANICADE video splash in higher quality",
+    "Sharper HD posters and hero banners - no more blurry images",
+    "Tap to skip splash - the app loads behind it"
   ],
-  "version": "2.0.4",
-  "versionCode": 22
+  "version": "2.0.5",
+  "versionCode": 23
 }
