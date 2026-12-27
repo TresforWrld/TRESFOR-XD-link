@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "mandatory": false,
   "releaseNotes": [
-    "Splash fixed \u2014 the opening animation plays again, no more black screen",
-    "Your download count now shows on the ANICADE APK store listing"
+    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
+    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
   ],
-  "version": "2.0.10",
-  "versionCode": 28,
-  "sha256": "87284cff16b23e95f791cc2ad84b07489cff79ca00386de55c72daccd30ec852"
+  "version": "2.0.11",
+  "versionCode": 29,
+  "sha256": "95ad3793fa9897a664fe99b04ba2e111e7b3e7f70a5801de0f85bd17ace4afa9"
 }

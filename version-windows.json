@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Splash fixed \u2014 the opening animation plays again, no more black screen",
-    "Your download count now shows on the ANICADE APK store listing"
+    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
+    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
   ],
-  "version": "2.0.10",
-  "versionCode": 28,
-  "sha256": "366c17b3b23814e976c1a845fe72743116945a11adae6dd1e8659701762aa7c7"
+  "version": "2.0.11",
+  "versionCode": 29,
+  "sha256": "78de4cc4776ecfec790381e4cedb2ca4c3011249ee30d25730b59cbfbe75840a"
 }

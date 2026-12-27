@@ -2,10 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Splash fixed \u2014 the opening animation plays again, no more black screen",
-    "Your download count now shows on the ANICADE APK store listing"
+    "No more blank screen after the splash \u2014 the app recovers itself if a load stalls",
+    "Hero slideshow keeps moving and cards finish loading, even on slow connections"
   ],
-  "version": "2.0.10",
-  "versionCode": 28,
-  "sha256": "709b7651da4f078fe2624359320ad5f03d2fa101dfca74fe21fa58ff7fc6b0d9"
+  "version": "2.0.11",
+  "versionCode": 29,
+  "sha256": "45fa2ddbddad9f3d447c2b23b6c14da298d7988f9a0778ef715c8bc2b30b36df"
 }
