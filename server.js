@@ -185,7 +185,14 @@ const server = http.createServer(async (req, res) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade.apk') {
         if (isDownloadStart(req)) recordDownload('xyz.anicade.anime', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const apk = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-apk.b64'), 'utf8'), 'base64');
-        res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length });
+        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+        if (range) {
+            const start = Math.min(parseInt(range[1], 10), apk.length - 1);
+            const end = range[2] ? Math.min(parseInt(range[2], 10), apk.length - 1) : apk.length - 1;
+            res.writeHead(206, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${apk.length}`, 'Accept-Ranges': 'bytes' });
+            return res.end(req.method === 'HEAD' ? undefined : apk.subarray(start, end + 1));
+        }
+        res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length, 'Accept-Ranges': 'bytes' });
         return res.end(req.method === 'HEAD' ? undefined : apk);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/version-windows.json') {
