@@ -2,11 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
-    "Splash plays properly with no black screen, and no blank screen after it",
-    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
+    "In-app tour removed \u2014 the app opens straight to your anime, with no pop-up tour on first launch or after updating",
+    "Bottom nav dock wave ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right"
   ],
-  "version": "2.0.12",
-  "versionCode": 30,
-  "sha256": "dffb79f61a82851ccf4f6db3f1d5f600780a53f595c581991ffb1f0e355f570b"
+  "version": "2.0.13",
+  "versionCode": 31,
+  "sha256": "f0ed30fa138b1f57b502a61a01d06903de0138e4f726c3fe8a271a29866d3eb2"
 }

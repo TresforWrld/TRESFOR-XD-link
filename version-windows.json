@@ -2,11 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
-    "Splash plays properly with no black screen, and no blank screen after it",
-    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
+    "In-app tour removed \u2014 the app opens straight to your anime, with no pop-up tour on first launch or after updating",
+    "Bottom nav dock wave ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right"
   ],
-  "version": "2.0.12",
-  "versionCode": 30,
-  "sha256": "578156079aef42b4349d82f1bdd3d8dffdf01ddc7160e899012d4ade5a03868d"
+  "version": "2.0.13",
+  "versionCode": 31,
+  "sha256": "25b57c6bfafb101ea355eed5e1626f3a3db1273994aa205df83fb0d163a83e62"
 }

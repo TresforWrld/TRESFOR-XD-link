@@ -1,13 +1,12 @@
 {
-  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.12.apk",
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-v2.0.13.apk",
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Bottom nav dock wave now ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right",
-    "Splash plays properly with no black screen, and no blank screen after it",
-    "Hero slideshow keeps moving, cards finish loading, notifications and Anime News alerts fixed"
+    "In-app tour removed \u2014 the app opens straight to your anime, with no pop-up tour on first launch or after updating",
+    "Bottom nav dock wave ripples both ways \u2014 right-to-left travels through every icon, same as left-to-right"
   ],
-  "versionCode": 30,
-  "versionName": "2.0.12",
-  "apkSha256": "24dc64812590b710242c7f8158a34ca73580313f0335fe1b8f539479ac82e6f5"
+  "versionCode": 31,
+  "versionName": "2.0.13",
+  "apkSha256": "b4093d230c8831527d51dfb36f516528e2d7c89113654b7228aa35b0daee4b67"
 }
