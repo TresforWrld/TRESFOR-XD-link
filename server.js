@@ -198,6 +198,25 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
+    const ownMatch = url.pathname.match(/^\/downloads\/(anicade-runner|anicade-launcher|anipin)(?:-v[0-9][0-9A-Za-z._-]*)?\.apk$/);
+    if ((req.method === 'GET' || req.method === 'HEAD') && ownMatch) {
+        const ownPkgs = {'anicade-runner':'xyz.anicade.runner','anicade-launcher':'xyz.anicade.launcher','anipin':'xyz.anicade.wallpapers'};
+        if (isDownloadStart(req)) recordDownload(ownPkgs[ownMatch[1]], req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
+        const apk = loadApkB64(ownMatch[1] + '-apk.b64');
+        const etag = '"' + apk.sha256 + '"';
+        const headers = {'Content-Type':'application/vnd.android.package-archive','Content-Disposition':`attachment; filename="${ownMatch[1]}.apk"`,'Cache-Control':'no-store','ETag':etag,'Accept-Ranges':'bytes'};
+        const ifRange = (req.headers['if-range'] || '').replace(/^W\//, '').trim();
+        const range = (!ifRange || ifRange === etag) ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '') : null;
+        if (range) {
+            const start = parseInt(range[1], 10);
+            if (start >= apk.body.length) { res.writeHead(416, {...headers,'Content-Range':`bytes */${apk.body.length}`}); return res.end(); }
+            const end = range[2] ? Math.min(parseInt(range[2],10), apk.body.length-1) : apk.body.length-1;
+            res.writeHead(206, {...headers,'Content-Length':end-start+1,'Content-Range':`bytes ${start}-${end}/${apk.body.length}`});
+            return res.end(req.method === 'HEAD' ? undefined : apk.body.subarray(start,end+1));
+        }
+        res.writeHead(200, {...headers,'Content-Length':apk.body.length});
+        return res.end(req.method === 'HEAD' ? undefined : apk.body);
+    }
     const storeMatch = url.pathname.match(/^\/downloads\/(anicade-store(?:-v[0-9][0-9A-Za-z._-]*)?\.apk)$/);
     if ((req.method === 'GET' || req.method === 'HEAD') && storeMatch) {
         // ANICADE Store (xyz.anicade.store) official APK, versioned URL per release.
