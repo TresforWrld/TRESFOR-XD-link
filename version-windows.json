@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "versionCode": 1,
+  "mandatory": false,
+  "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
+  "releaseNotes": [
+    "First Windows version of ANICADE",
+    "Portable app - extract and open ANICADE.exe",
+    "Built-in update check"
+  ]
+}

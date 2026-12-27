@@ -185,6 +185,25 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length });
         return res.end(req.method === 'HEAD' ? undefined : apk);
     }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/version-windows.json') {
+        const body = fs.readFileSync(path.join(__dirname, 'version-windows.json'));
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-windows.zip') {
+        // Windows app ZIP is stored in this repo as base64 parts (anicade-windows.b64.partNN)
+        // and streamed from here - never from Firebase hosting (bandwidth quota).
+        const parts = fs.readdirSync(__dirname).filter((f) => /^anicade-windows\.b64\.part\d+$/.test(f)).sort();
+        if (!parts.length) { res.writeHead(502, { 'Content-Type': 'text/plain' }); return res.end('Windows download temporarily unavailable'); }
+        const zip = Buffer.concat(parts.map((f) => Buffer.from(fs.readFileSync(path.join(__dirname, f), 'utf8'), 'base64')));
+        res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="anicade-windows.zip"', 'Content-Length': zip.length });
+        return res.end(req.method === 'HEAD' ? undefined : zip);
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-ios.mobileconfig') {
+        const body = fs.readFileSync(path.join(__dirname, 'anicade-ios.mobileconfig'));
+        res.writeHead(200, { 'Content-Type': 'application/x-apple-aspen-config', 'Content-Disposition': 'attachment; filename="anicade-ios.mobileconfig"', 'Content-Length': body.length });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+    }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/apk-download') {
         return handleApkDownload(req, res, url);
     }
