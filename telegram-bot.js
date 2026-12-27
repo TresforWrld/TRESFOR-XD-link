@@ -47,11 +47,63 @@ async function sendApk(chat,pkg){ const a=(await catalog()).find(x=>x.package===
  catch(e){ console.error('telegram sendApk',pkg,e.message);
   if(e.code==='TOO_LARGE')return tg('sendMessage',{chat_id:chat,text:`${a.name} APK (${(e.bytes/1048576).toFixed(1)} MB) is over Telegram's 50 MB bot upload limit. Download here:\n${url}`});
   return tg('sendMessage',{chat_id:chat,text:`Could not send the ${a.name} APK file just now. Download here:\n${url}`}); } }
+
+/* ---- ANICADE Movies / Anime library (owner-uploaded content only) ----
+   Owner registers files he owns/uploads by sending the video/document to the bot
+   with caption:  #movie Title | 1080p
+                  #anime Title | S01E01 | sub | 720p   (sub|dub)
+   Only TELEGRAM_ADMIN_ID may register. Entries may also be seeded in
+   media-library.json [{kind,title,episode,lang,quality,file_id,media_type}].
+   Users: /movie <name>  /anime <name> -> pick language (anime) -> quality -> file.
+   No forwarding/scraping of third-party channels. */
+const fs=require('fs'),path=require('path');
+let mediaLib=[];
+try{mediaLib=JSON.parse(fs.readFileSync(path.join(__dirname,'media-library.json'),'utf8'))||[]}catch(e){}
+function parseMediaCaption(cap){ const m=String(cap||'').match(/^#(movie|anime)\s+(.+)$/i); if(!m)return null;
+ const parts=m[2].split('|').map(x=>x.trim()); const e={kind:m[1].toLowerCase(),title:parts[0]||'Untitled',episode:'',lang:'',quality:''};
+ for(const part of parts.slice(1)){ if(/^(sub|dub|subbed|dubbed)$/i.test(part))e.lang=/dub/i.test(part)?'dub':'sub';
+  else if(/^\d{3,4}p$/i.test(part))e.quality=part.toLowerCase();
+  else if(/^s\d+e\d+$/i.test(part)||/^ep?\s*\d+$/i.test(part))e.episode=part.toUpperCase(); }
+ return e; }
+function searchMedia(kind,q){ q=String(q||'').toLowerCase().trim();
+ return mediaLib.map((e,i)=>[e,i]).filter(([e])=>e.kind===kind&&(!q||e.title.toLowerCase().includes(q))).slice(0,8); }
+async function mediaResults(chat,kind,q){ const hits=searchMedia(kind,q);
+ if(!hits.length)return tg('sendMessage',{chat_id:chat,text:`No ${kind} found for "${q}" in the ANICADE library yet.`});
+ const seen=new Map(); for(const [e,i] of hits){const k=e.title.toLowerCase()+'|'+(e.episode||''); if(!seen.has(k))seen.set(k,[e,i]);}
+ return tg('sendMessage',{chat_id:chat,parse_mode:'HTML',text:`<b>${kind==='anime'?'ANIME ANICADE':'ANICADE Movies'} results</b>\nTap a title:`,
+  reply_markup:{inline_keyboard:[...seen.values()].map(([e,i])=>[{text:`${e.title}${e.episode?' · '+e.episode:''}`,callback_data:'med:'+i}])}}); }
+async function mediaOptions(chat,idx){ const base=mediaLib[idx]; if(!base)return tg('sendMessage',{chat_id:chat,text:'That title is no longer available.'});
+ const variants=mediaLib.map((e,i)=>[e,i]).filter(([e])=>e.kind===base.kind&&e.title.toLowerCase()===base.title.toLowerCase()&&(e.episode||'')===(base.episode||''));
+ return tg('sendMessage',{chat_id:chat,parse_mode:'HTML',
+  text:`<b>${esc(base.title)}${base.episode?' · '+esc(base.episode):''}</b>\nChoose ${base.kind==='anime'?'language and ':''}quality:`,
+  reply_markup:{inline_keyboard:variants.map(([e,i])=>[{text:`${e.lang?(e.lang==='dub'?'English Dub':'Japanese Sub')+' · ':''}${e.quality||'Standard'}`,callback_data:'medf:'+i}])}}); }
+async function mediaSend(chat,idx){ const e=mediaLib[idx]; if(!e||!e.file_id)return tg('sendMessage',{chat_id:chat,text:'File not available.'});
+ await tg('sendChatAction',{chat_id:chat,action:e.media_type==='video'?'upload_video':'upload_document'}).catch(()=>{});
+ const caption=`${e.title}${e.episode?' · '+e.episode:''}${e.lang?' · '+(e.lang==='dub'?'English Dub':'Japanese Sub'):''}${e.quality?' · '+e.quality:''}\nANICADE TECH`;
+ return e.media_type==='video'
+  ? tg('sendVideo',{chat_id:chat,video:e.file_id,caption,supports_streaming:true})
+  : tg('sendDocument',{chat_id:chat,document:e.file_id,caption}); }
+async function mediaRegister(m){ const e=parseMediaCaption(m.caption); if(!e)return false;
+ const admin=process.env.TELEGRAM_ADMIN_ID;
+ if(!admin||String(m.from&&m.from.id)!==String(admin)){
+   await tg('sendMessage',{chat_id:m.chat.id,text:admin?'Only the owner can add files to the library.':`Library registration is locked. Owner: set TELEGRAM_ADMIN_ID=${m.from&&m.from.id} on the server, then resend.`}).catch(()=>{});
+   return true; }
+ const f=m.video||m.document; if(!f)return false;
+ e.file_id=f.file_id; e.media_type=m.video?'video':'document'; mediaLib.push(e);
+ await tg('sendMessage',{chat_id:m.chat.id,text:`Added to ${e.kind} library: ${e.title}${e.episode?' '+e.episode:''}${e.lang?' '+e.lang:''}${e.quality?' '+e.quality:''} (library: ${mediaLib.length}). Note: runtime entries reset on server restart — seed media-library.json for permanence.`});
+ return true; }
+
 async function update(u){ if(u.callback_query){const c=u.callback_query;
    await tg('answerCallbackQuery',{callback_query_id:c.id,text:'Preparing APK…'}).catch(()=>{});
-   if(c.data&&c.data.startsWith('apk:'))return sendApk(c.message.chat.id,c.data.slice(4)); return;}
- const m=u.message; if(!m||!m.text)return; const chat=m.chat.id,text=m.text.trim();
- if(/^\/start/.test(text))return tg('sendMessage',{chat_id:chat,parse_mode:'HTML',text:'<b>ANICADE Store Bot</b>\nSearch 6,000+ official Android apps and games.\n\nSend an app name, e.g. <code>Spotify</code>, or use /search WhatsApp.'});
+   if(c.data&&c.data.startsWith('apk:'))return sendApk(c.message.chat.id,c.data.slice(4));
+   if(c.data&&c.data.startsWith('medf:'))return mediaSend(c.message.chat.id,+c.data.slice(5));
+   if(c.data&&c.data.startsWith('med:'))return mediaOptions(c.message.chat.id,+c.data.slice(4)); return;}
+ const m=u.message; if(!m)return; const chat=m.chat.id;
+ if((m.video||m.document)&&m.caption&&/^#(movie|anime)\b/i.test(m.caption))return mediaRegister(m);
+ if(!m.text)return; const text=m.text.trim();
+ if(/^\/start/.test(text))return tg('sendMessage',{chat_id:chat,parse_mode:'HTML',text:'<b>ANICADE Store Bot</b>\nSearch 6,000+ official Android apps and games.\n\nSend an app name, e.g. <code>Spotify</code>, or use /search WhatsApp.\nMovies: /movie &lt;name&gt; · Anime: /anime &lt;name&gt;'});
+ if(/^\/myid/.test(text))return tg('sendMessage',{chat_id:chat,text:'Your Telegram ID: '+(m.from&&m.from.id)});
+ const mm=text.match(/^\/(movie|anime)\s*(.*)$/i); if(mm)return mediaResults(chat,mm[1].toLowerCase(),mm[2]);
  const q=text.replace(/^\/search\s*/i,''); return results(chat,q); }
 async function handle(req,res,url){ if(url.pathname==='/telegram/health'){res.writeHead(200,{'content-type':'application/json'});
    res.end(JSON.stringify({ok:true,botConfigured:!!process.env.TELEGRAM_BOT_TOKEN}));return true;}
@@ -62,4 +114,4 @@ async function handle(req,res,url){ if(url.pathname==='/telegram/health'){res.wr
  let body=''; for await(const ch of req)body+=ch;
  res.writeHead(200,{'content-type':'application/json'});res.end('{"ok":true}');
  try{await update(JSON.parse(body||'{}'));}catch(e){console.error('telegram',e.message);} return true; }
-module.exports={handle,search,catalog,sendApk,_test:{esc,fileUrl}};
+module.exports={handle,search,catalog,sendApk,_test:{esc,fileUrl,parseMediaCaption,searchMedia,mediaLib:()=>mediaLib}};
