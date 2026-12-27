@@ -9,6 +9,7 @@
 const https = require('https');
 const crypto = require('crypto');
 const sources = require('./apk-sources.json');
+const { recordDownload, isDownloadStart } = require('./apk-counts');
 
 const UA = 'Dalvik/2.1.0 (Linux; U; Android 16; Pixel 8 Pro Build/BP4A.260205.001)';
 const HMAC_KEY = process.env.UPTODOWN_HMAC_KEY || 'MDGMXUMdvHJBG/vjdFgmqX6LUdy7ecfwvYNd0gyfOCs=';
@@ -175,6 +176,7 @@ async function handleApkDownload(req, res, url) {
         for (const h of ['content-length', 'content-range', 'etag', 'last-modified']) {
             if (upstream.headers[h]) headers[h.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase())] = upstream.headers[h];
         }
+        if (isDownloadStart(req)) recordDownload(pkg, req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         activeStreams++;
         let done = false;
         const finish = () => { if (!done) { done = true; activeStreams--; } };
@@ -193,4 +195,96 @@ async function handleApkDownload(req, res, url) {
     }
 }
 
-module.exports = { handleApkDownload, resolvePackage };
+
+/* Allowlisted file proxy for catalog/official APKs (F-Droid, IzzyOnDroid and
+   developers' own download servers) so those downloads also start in-site
+   and are counted. GET /apk-file?package=<pkg>&url=<https url>
+   Only exact allowlisted hosts are fetched, redirects included. */
+const FILE_HOSTS = new Set([
+    'f-droid.org', 'apt.izzysoft.de',
+    'www.whatsapp.com', 'telegram.org', 'updates.signal.org', 'zoom.us',
+    'download.viber.com', 'download.teamviewer.com', 'github.com',
+    'objects.githubusercontent.com', 'release-assets.githubusercontent.com'
+]);
+function allowedFileUrl(raw) {
+    try {
+        const u = new URL(raw);
+        return u.protocol === 'https:' && FILE_HOSTS.has(u.hostname) ? u : null;
+    } catch (_) { return null; }
+}
+function fetchAllowed(target, rangeHeaders, redirects = 0) {
+    return new Promise((resolve, reject) => {
+        const req = https.get(target, {
+            timeout: 30000,
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36',
+                'Accept': '*/*', ...rangeHeaders
+            }
+        }, (res) => {
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 5) {
+                res.resume();
+                const next = allowedFileUrl(new URL(res.headers.location, target).toString());
+                if (!next) return reject(new Error('redirect host not allowlisted'));
+                return resolve(fetchAllowed(next.toString(), rangeHeaders, redirects + 1));
+            }
+            resolve(res);
+        });
+        req.on('timeout', () => req.destroy(new Error('upstream timeout')));
+        req.on('error', reject);
+    });
+}
+async function handleApkFile(req, res, url) {
+    const pkg = url.searchParams.get('package') || '';
+    const target = allowedFileUrl(url.searchParams.get('url') || '');
+    if (!/^[A-Za-z0-9_.]+$/.test(pkg) || !target) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'bad package or url' }));
+    }
+    if (rateLimited(req.socket.remoteAddress || '')) {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'too many requests' }));
+    }
+    if (activeStreams >= MAX_STREAMS) {
+        res.writeHead(503, { 'Content-Type': 'application/json', 'Retry-After': '30' });
+        return res.end(JSON.stringify({ error: 'busy, try again in a moment' }));
+    }
+    const rangeHeaders = {};
+    if (req.headers.range) rangeHeaders.Range = req.headers.range;
+    if (req.headers['if-range']) rangeHeaders['If-Range'] = req.headers['if-range'];
+    try {
+        const upstream = await fetchAllowed(target.toString(), rangeHeaders);
+        if (![200, 206].includes(upstream.statusCode)) {
+            upstream.resume();
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'download unavailable, try again' }));
+        }
+        const headers = {
+            'Content-Type': 'application/vnd.android.package-archive',
+            'Content-Disposition': `attachment; filename="${pkg}.apk"`,
+            'Cache-Control': 'no-store',
+            'Accept-Ranges': upstream.headers['accept-ranges'] || 'bytes',
+            'X-Content-Type-Options': 'nosniff'
+        };
+        for (const h of ['content-length', 'content-range', 'etag', 'last-modified']) {
+            if (upstream.headers[h]) headers[h.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase())] = upstream.headers[h];
+        }
+        if (isDownloadStart(req)) recordDownload(pkg, req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
+        activeStreams++;
+        let done = false;
+        const finish = () => { if (!done) { done = true; activeStreams--; } };
+        res.on('close', () => { upstream.destroy(); finish(); });
+        upstream.on('end', finish);
+        upstream.on('error', () => { res.destroy(); finish(); });
+        res.writeHead(upstream.statusCode, headers);
+        if (req.method === 'HEAD') { upstream.resume(); finish(); return res.end(); }
+        upstream.pipe(res);
+    } catch (err) {
+        console.error('[APK-FILE]', pkg, err?.message || err);
+        if (!res.headersSent) {
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'download failed, try again' }));
+        } else res.destroy();
+    }
+}
+
+module.exports = { handleApkDownload, handleApkFile, resolvePackage };

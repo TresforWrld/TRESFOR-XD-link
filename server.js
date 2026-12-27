@@ -15,7 +15,8 @@ const {
     DisconnectReason
 } = require('@whiskeysockets/baileys');
 
-const { handleApkDownload } = require('./apk-resolver');
+const { handleApkDownload, handleApkFile } = require('./apk-resolver');
+const { recordDownload, isDownloadStart, handleCounts } = require('./apk-counts');
 const PORT = process.env.PORT || 3000;
 const sessions = new Map();
 const pairAttempts = new Map();
@@ -127,7 +128,8 @@ const server = http.createServer(async (req, res) => {
     // Allow the Firebase-hosted mirror of the page to call this API.
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range, If-Range');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range, Content-Disposition, Accept-Ranges');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
@@ -181,6 +183,7 @@ const server = http.createServer(async (req, res) => {
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade.apk') {
+        if (isDownloadStart(req)) recordDownload('xyz.anicade.anime', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const apk = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-apk.b64'), 'utf8'), 'base64');
         res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length });
         return res.end(req.method === 'HEAD' ? undefined : apk);
@@ -206,6 +209,12 @@ const server = http.createServer(async (req, res) => {
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/apk-download') {
         return handleApkDownload(req, res, url);
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/apk-file') {
+        return handleApkFile(req, res, url);
+    }
+    if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/apk-counts' || url.pathname === '/apk-counts/top')) {
+        return handleCounts(req, res, url);
     }
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
