@@ -198,9 +198,9 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
-    const ownMatch = url.pathname.match(/^\/downloads\/(anicade-runner|anicade-launcher|anipin)(?:-v[0-9][0-9A-Za-z._-]*)?\.apk$/);
+    const ownMatch = url.pathname.match(/^\/downloads\/(anicade-runner|anicade-launcher|anipin|anicade-widgets)(?:-v[0-9][0-9A-Za-z._-]*)?\.apk$/);
     if ((req.method === 'GET' || req.method === 'HEAD') && ownMatch) {
-        const ownPkgs = {'anicade-runner':'xyz.anicade.runner','anicade-launcher':'xyz.anicade.launcher','anipin':'xyz.anicade.wallpapers'};
+        const ownPkgs = {'anicade-runner':'xyz.anicade.runner','anicade-launcher':'xyz.anicade.launcher','anipin':'xyz.anicade.wallpapers','anicade-widgets':'xyz.anicade.widgets'};
         if (isDownloadStart(req)) recordDownload(ownPkgs[ownMatch[1]], req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const apk = loadApkB64(ownMatch[1] + '-apk.b64');
         const etag = '"' + apk.sha256 + '"';
