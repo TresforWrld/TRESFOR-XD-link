@@ -3,10 +3,9 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Smooth momentum scrolling everywhere - flick and it keeps going",
-    "Glass bottom navigation with a sliding selection that travels through every icon",
-    "New Anicade handwriting splash when the app opens"
+    "New splash: Anicade handwriting over a blurred blue/black backdrop, app opens after it finishes",
+    "Bottom navigation now matches the top bar colour, with a blue glass selection"
   ],
-  "versionCode": 16,
-  "versionName": "2.5"
+  "versionCode": 17,
+  "versionName": "2.6"
 }
