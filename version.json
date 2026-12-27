@@ -3,10 +3,10 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "New metallic ANIME ANICADE video splash screen",
-    "Tap to skip - the app loads behind it",
-    "Faster, smoother startup on every platform"
+    "New metallic ANIME ANICADE video splash in higher quality",
+    "Sharper HD posters and hero banners - no more blurry images",
+    "Tap to skip splash - the app loads behind it"
   ],
-  "versionCode": 22,
-  "versionName": "2.0.4"
+  "versionCode": 23,
+  "versionName": "2.0.5"
 }
