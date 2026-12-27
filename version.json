@@ -3,9 +3,10 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "New splash: Anicade handwriting over a blurred blue/black backdrop, app opens after it finishes",
-    "Bottom navigation now matches the top bar colour, with a blue glass selection"
+    "New typing splash: a dot drops in and Anicade types itself",
+    "Bottom navigation now magnifies like a dock - icons lift as the selection travels",
+    "Glass top icons, cleaner update prompt inside the app only"
   ],
-  "versionCode": 17,
-  "versionName": "2.6"
+  "versionCode": 18,
+  "versionName": "2.7"
 }
