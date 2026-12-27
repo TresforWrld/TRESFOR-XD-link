@@ -1,10 +1,11 @@
 /* APK download counters.
    Honest counts of downloads started through the ANICADE APK store proxy.
-   Storage: in-memory + a JSON file next to this module. Render's free tier
-   filesystem is ephemeral, so counts survive sleep/wake of the same instance
-   but reset on redeploy/restart — there is no free persistent store wired up
-   (Firestore rules on anicadetech-1 deny unauthenticated access, verified
-   2026-12-27, and weakening them for counters was not acceptable).
+   Storage: in-memory + a JSON file next to this module, floored by the
+   repo-committed apk-counts-seed.json baseline so counts survive Render
+   redeploys (ephemeral filesystem; Firestore rules deny unauthenticated
+   writes, verified 2026-12-27, and weakening them was not acceptable).
+   ALL Anime Anicade download paths share this one counter: APK store,
+   animeani Install page, in-app updates, Windows/Mac/iOS packages.
    Data model per package:
      { total, weeks: {"2026-W52": n}, months: {"2026-12": n}, lastAt }
    Old buckets are pruned (keep 14 weeks / 14 months).
@@ -20,6 +21,20 @@ try {
     const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8'));
     if (parsed && parsed.packages) data = parsed;
 } catch (_) { /* first run */ }
+
+/* Durable baseline: apk-counts-seed.json is committed to the repo, so the
+   count survives Render redeploys/restarts (ephemeral filesystem). Live
+   counts below the seed are raised to it on boot; new downloads increment
+   on top. Update the seed at every release with live /apk-counts values. */
+try {
+    const seed = JSON.parse(fs.readFileSync(path.join(__dirname, 'apk-counts-seed.json'), 'utf8'));
+    for (const [pkg, s] of Object.entries(seed.packages || {})) {
+        const e = data.packages[pkg] || (data.packages[pkg] = { total: 0, weeks: {}, months: {}, lastAt: 0 });
+        e.total = Math.max(e.total || 0, s.total || 0);
+        for (const [k, v] of Object.entries(s.weeks || {})) e.weeks[k] = Math.max(e.weeks[k] || 0, v);
+        for (const [k, v] of Object.entries(s.months || {})) e.months[k] = Math.max(e.months[k] || 0, v);
+    }
+} catch (_) { /* no seed file */ }
 
 let saveTimer = null;
 function save() {

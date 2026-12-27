@@ -124,6 +124,20 @@ function json(res, status, obj) {
     res.end(JSON.stringify(obj));
 }
 
+let anicadeApkCache = null;
+function loadAnicadeApk() {
+    const file = path.join(__dirname, 'anicade-apk.b64');
+    const stat = fs.statSync(file);
+    if (!anicadeApkCache || anicadeApkCache.mtimeMs !== stat.mtimeMs || anicadeApkCache.size !== stat.size) {
+        const body = Buffer.from(fs.readFileSync(file, 'utf8'), 'base64');
+        anicadeApkCache = {
+            mtimeMs: stat.mtimeMs, size: stat.size, body,
+            sha256: crypto.createHash('sha256').update(body).digest('hex')
+        };
+    }
+    return anicadeApkCache;
+}
+
 const server = http.createServer(async (req, res) => {
     // Allow the Firebase-hosted mirror of the page to call this API.
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -182,18 +196,39 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
-    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade.apk') {
+    const apkMatch = url.pathname.match(/^\/downloads\/(anicade(?:-v[0-9][0-9A-Za-z._-]*)?\.apk)$/);
+    if ((req.method === 'GET' || req.method === 'HEAD') && apkMatch) {
+        // Versioned URL (/downloads/anicade-v2.0.9.apk) is unique per release
+        // so no cache/resume from an older release can ever be reused; the
+        // unversioned route stays for the Install page / APK store.
         if (isDownloadStart(req)) recordDownload('animeanicade.app', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
-        const apk = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-apk.b64'), 'utf8'), 'base64');
-        const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
+        const apk = loadAnicadeApk();
+        const etag = '"' + apk.sha256 + '"';
+        const headers = {
+            'Content-Type': 'application/vnd.android.package-archive',
+            'Content-Disposition': `attachment; filename="${apkMatch[1]}"`,
+            'Cache-Control': 'no-store',
+            'ETag': etag,
+            'Accept-Ranges': 'bytes'
+        };
+        // Honor If-Range: a resume whose validator no longer matches must
+        // get the full current file (200), never a 206 splice of new bytes
+        // onto an old partial download.
+        const ifRange = (req.headers['if-range'] || '').replace(/^W\//, '').trim();
+        const range = (!ifRange || ifRange === etag)
+            ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '') : null;
         if (range) {
-            const start = Math.min(parseInt(range[1], 10), apk.length - 1);
-            const end = range[2] ? Math.min(parseInt(range[2], 10), apk.length - 1) : apk.length - 1;
-            res.writeHead(206, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${apk.length}`, 'Accept-Ranges': 'bytes' });
-            return res.end(req.method === 'HEAD' ? undefined : apk.subarray(start, end + 1));
+            const start = parseInt(range[1], 10);
+            if (start >= apk.body.length) {
+                res.writeHead(416, { ...headers, 'Content-Range': `bytes */${apk.body.length}` });
+                return res.end();
+            }
+            const end = range[2] ? Math.min(parseInt(range[2], 10), apk.body.length - 1) : apk.body.length - 1;
+            res.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${apk.body.length}` });
+            return res.end(req.method === 'HEAD' ? undefined : apk.body.subarray(start, end + 1));
         }
-        res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length, 'Accept-Ranges': 'bytes' });
-        return res.end(req.method === 'HEAD' ? undefined : apk);
+        res.writeHead(200, { ...headers, 'Content-Length': apk.body.length });
+        return res.end(req.method === 'HEAD' ? undefined : apk.body);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/version-windows.json') {
         const body = fs.readFileSync(path.join(__dirname, 'version-windows.json'));
@@ -201,6 +236,7 @@ const server = http.createServer(async (req, res) => {
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-windows.zip') {
+        if (isDownloadStart(req)) recordDownload('animeanicade.app', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         // Windows app ZIP is stored in this repo as base64 parts (anicade-windows.b64.partNN)
         // and streamed from here - never from Firebase hosting (bandwidth quota).
         const parts = fs.readdirSync(__dirname).filter((f) => /^anicade-windows\.b64\.part\d+$/.test(f)).sort();
@@ -215,11 +251,13 @@ const server = http.createServer(async (req, res) => {
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-mac.zip') {
+        if (isDownloadStart(req)) recordDownload('animeanicade.app', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const zip = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-mac.b64'), 'utf8'), 'base64');
         res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="anicade-mac.zip"', 'Content-Length': zip.length });
         return res.end(req.method === 'HEAD' ? undefined : zip);
     }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade-ios.mobileconfig') {
+        if (isDownloadStart(req)) recordDownload('animeanicade.app', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const body = fs.readFileSync(path.join(__dirname, 'anicade-ios.mobileconfig'));
         res.writeHead(200, { 'Content-Type': 'application/x-apple-aspen-config', 'Content-Disposition': 'attachment; filename="anicade-ios.mobileconfig"', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
