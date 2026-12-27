@@ -2,11 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-windows.zip",
   "mandatory": false,
   "releaseNotes": [
-    "Offline access to your library and recent anime",
-    "Improved update experience",
-    "Bug fixes and performance improvements"
+    "Splash fixed — no more black screen on open",
+    "Update prompt now appears automatically when a new version is ready",
+    "Notifications fixed, with Anime News alerts and new A icon"
   ],
-  "version": "2.0.7",
-  "versionCode": 25,
-  "sha256": "b25774522e6820227e108301ba95491a94bf0280647bb993c02af519cdbf5f1d"
+  "version": "2.0.8",
+  "versionCode": 26,
+  "sha256": "c454d147acac8465d5f9ff3f4513b3bc8c94aea1e996651cee4173b0dfb75061"
 }
