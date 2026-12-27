@@ -1,11 +1,11 @@
 {
-  "version": "2.4",
-  "versionCode": 15,
+  "version": "2.5",
+  "versionCode": 16,
   "mandatory": false,
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "releaseNotes": [
-    "Watch and download anime in HD for free \u2014 Android, iOS, Windows and Mac",
-    "Refreshed app listing: new banner, screenshots and description",
-    "Glass UI, HD posters and smooth transitions everywhere"
+    "Smooth momentum scrolling everywhere - flick and it keeps going",
+    "Glass bottom navigation with a sliding selection that travels through every icon",
+    "New Anicade handwriting splash when the app opens"
   ]
 }
