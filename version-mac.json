@@ -2,11 +2,10 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-mac.zip",
   "mandatory": false,
   "releaseNotes": [
-    "New Settings section: tap the gear for notifications, theme, playback and account",
-    "Allow notifications from Settings, choose new episodes or app updates",
-    "Themes and accent colours, reduce motion and splash controls",
-    "Playback defaults, data saver, clear cache and check for updates"
+    "Smoother opening splash, no glitches",
+    "Home slider and falling snow no longer blink or freeze",
+    "Appearance is fixed ANICADE theme, gold removed"
   ],
-  "version": "2.0.2",
-  "versionCode": 20
+  "version": "2.0.3",
+  "versionCode": 21
 }
