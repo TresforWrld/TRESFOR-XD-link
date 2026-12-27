@@ -1,0 +1,12 @@
+{
+  "versionCode": 4,
+  "versionName": "1.3",
+  "mandatory": false,
+  "minVersionCode": 1,
+  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
+  "releaseNotes": [
+    "Better in-app updates: check, download with progress, then install",
+    "Install prompts no longer show inside the app",
+    "Remind me later and mandatory update support"
+  ]
+}

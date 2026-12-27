@@ -175,6 +175,11 @@ const server = http.createServer(async (req, res) => {
         if (!entry) return json(res, 404, { status: 'expired' });
         return json(res, 200, { status: entry.status, sessionId: entry.sessionId, qr: entry.qr });
     }
+    if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/version.json') {
+        const body = fs.readFileSync(path.join(__dirname, 'version.json'));
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
+        return res.end(req.method === 'HEAD' ? undefined : body);
+    }
     if ((req.method === 'GET' || req.method === 'HEAD') && url.pathname === '/downloads/anicade.apk') {
         const apk = Buffer.from(fs.readFileSync(path.join(__dirname, 'anicade-apk.b64'), 'utf8'), 'base64');
         res.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="anicade.apk"', 'Content-Length': apk.length });
