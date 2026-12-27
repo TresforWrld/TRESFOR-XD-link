@@ -1,10 +1,1 @@
-{
-  "versionCode": 10,
-  "versionName": "1.9",
-  "mandatory": false,
-  "minVersionCode": 1,
-  "apkUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade.apk",
-  "releaseNotes": [
-    "Package name is now animeanicade.app \u2014 uninstall the old app first, then install this one (your account and watch data stay safe online)"
-  ]
-}
+{"apkUrl":"https://tresfor-xd-link.onrender.com/downloads/anicade.apk","mandatory":false,"minVersionCode":1,"releaseNotes":["Google sign-in now uses Android's own account picker — no more 'did not finish' error"],"versionCode":11,"versionName":"2.0"}
