@@ -1778,7 +1778,7 @@
 			<key>PayloadUUID</key>
 			<string>9A9FE2FD-638F-4CB2-940A-FB754202DBD8</string>
 			<key>PayloadVersion</key>
-			<integer>10</integer>
+			<integer>11</integer>
 			<key>Precomposed</key>
 			<true/>
 			<key>URL</key>
@@ -1786,7 +1786,7 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>ANICADE iOS version 2.0.3 - full-screen ANIME ANICADE app on your Home Screen.</string>
+	<string>ANICADE iOS version 2.0.4 - full-screen ANIME ANICADE app on your Home Screen.</string>
 	<key>PayloadDisplayName</key>
 	<string>ANICADE for iOS</string>
 	<key>PayloadIdentifier</key>
@@ -1800,6 +1800,6 @@
 	<key>PayloadUUID</key>
 	<string>EEF237BF-2DB0-448F-BA6D-0244F9BD6DDC</string>
 	<key>PayloadVersion</key>
-	<integer>11</integer>
+	<integer>12</integer>
 </dict>
 </plist>
