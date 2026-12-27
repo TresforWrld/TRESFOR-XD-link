@@ -37,8 +37,25 @@ function merchant(req) {
   const h = hash(String(key));
   return Object.values(db.merchants).find(m => m.keyHash === h || m.testKeyHash === h) || null;
 }
+function slugify(name){return String(name||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'merchant'}
+function uniqueSlug(name){const base=slugify(name);let slug=base,i=2;while(Object.values(db.merchants).some(m=>m.slug===slug))slug=base+'-'+(i++);return slug}
+// Backfill slugs for merchants registered before fixed links existed.
+let backfilled=false;
+for(const m of Object.values(db.merchants)){if(!m.slug){m.slug=uniqueSlug(m.name);backfilled=true}}
+if(backfilled)save();
+// Seed ANICADE TECH so its fixed link survives Render free-tier redeploys
+// (runtime data file is wiped). Owner re-registering with the same business
+// name claims this merchant and sets fresh API keys; slug/link stay the same.
+if(!Object.values(db.merchants).some(m=>m.slug==='anicade-tech')){
+  const seed={id:id('m_'),slug:'anicade-tech',name:'ANICADE TECH',email:'tresforzulu@gmail.com',
+    accounts:{airtel:{name:'Tresfor Zulu',number:'0777083995'}},
+    keyHash:hash(crypto.randomBytes(24).toString('hex')),testKeyHash:hash(crypto.randomBytes(24).toString('hex')),
+    webhookUrl:'',webhookSecret:crypto.randomBytes(24).toString('hex'),seeded:true,createdAt:new Date().toISOString()};
+  db.merchants[seed.id]=seed;save();
+}
+function fixedUrl(m){return 'https://anicadetech.xyz/checkout/pay/'+m.slug}
 function publicMerchant(m) {
-  return { id: m.id, name: m.name, networks: Object.fromEntries(NETWORKS.filter(n => m.accounts[n]).map(n => [n, { label: NAMES[n], accountName: m.accounts[n].name, number: m.accounts[n].number }])) };
+  return { id: m.id, name: m.name, slug: m.slug, fixedUrl: fixedUrl(m), networks: Object.fromEntries(NETWORKS.filter(n => m.accounts[n]).map(n => [n, { label: NAMES[n], accountName: m.accounts[n].name, number: m.accounts[n].number }])) };
 }
 async function webhook(m, event, payment) {
   if (!m.webhookUrl) return;
@@ -73,11 +90,41 @@ async function handle(req, res, url) {
       }
       if (!Object.keys(accounts).length) { json(res, 400, { error: 'Add at least one mobile-money account (Airtel, MTN or Zamtel)' }); return true; }
       const liveKey = 'ak_live_' + crypto.randomBytes(24).toString('hex');
+      const claim = Object.values(db.merchants).find(x => x.seeded && x.slug === slugify(name));
+      if (claim) {
+        claim.name = name; claim.email = email; claim.accounts = accounts;
+        claim.keyHash = hash(liveKey);
+        const testKey2 = 'ak_test_' + crypto.randomBytes(24).toString('hex');
+        claim.testKeyHash = hash(testKey2); delete claim.seeded; save();
+        json(res, 201, { merchant: publicMerchant(claim), fixedUrl: fixedUrl(claim), apiKey: liveKey, testApiKey: testKey2, webhookSecret: claim.webhookSecret, note: 'Fixed link reclaimed. Save these keys now — they are shown once.' });
+        return true;
+      }
       const testKey = 'ak_test_' + crypto.randomBytes(24).toString('hex');
-      const m = { id: id('m_'), name, email, accounts, keyHash: hash(liveKey), testKeyHash: hash(testKey), webhookUrl: '', webhookSecret: crypto.randomBytes(24).toString('hex'), createdAt: new Date().toISOString() };
+      const m = { id: id('m_'), slug: uniqueSlug(name), name, email, accounts, keyHash: hash(liveKey), testKeyHash: hash(testKey), webhookUrl: '', webhookSecret: crypto.randomBytes(24).toString('hex'), createdAt: new Date().toISOString() };
       db.merchants[m.id] = m; save();
-      json(res, 201, { merchant: publicMerchant(m), apiKey: liveKey, testApiKey: testKey, webhookSecret: m.webhookSecret, note: 'Save these keys now — they are shown once.' });
+      json(res, 201, { merchant: publicMerchant(m), fixedUrl: fixedUrl(m), apiKey: liveKey, testApiKey: testKey, webhookSecret: m.webhookSecret, note: 'Save these keys now — they are shown once.' });
       return true;
+    }
+    // Public fixed merchant link: GET /checkout-api/merchants/:slug, POST .../pay
+    if (parts[1] === 'merchants' && parts[2] && parts.length >= 3) {
+      const m = Object.values(db.merchants).find(x => x.slug === decodeURIComponent(parts[2]).toLowerCase());
+      if (!m) { json(res, 404, { error: 'Merchant not found' }); return true; }
+      if (req.method === 'GET' && parts.length === 3) {
+        json(res, 200, { merchant: publicMerchant(m), fixed: true });
+        return true;
+      }
+      if (req.method === 'POST' && parts[3] === 'pay') {
+        const b = await body(req);
+        const network = String(b.network || '');
+        if (!m.accounts[network]) { json(res, 400, { error: 'Choose an available network' }); return true; }
+        const amount = Math.round(Number(b.amount) * 100) / 100;
+        if (!(amount > 0) || amount > 1000000) { json(res, 400, { error: 'Enter a valid amount in ZMW' }); return true; }
+        const description = String(b.description || 'Payment to ' + m.name).slice(0, 140);
+        const p = { id: id('pay_'), reference: 'ANC-' + crypto.randomBytes(4).toString('hex').toUpperCase(), merchantId: m.id, linkId: null, fixedLink: true, amount, description, network, customer: { name: String(b.name || '').slice(0, 80), phone: String(b.phone || '').replace(/[^\d+]/g, '').slice(0, 15) }, customerReference: String(b.customerReference || '').slice(0, 60), status: 'awaiting_customer_payment', mode: 'live', createdAt: new Date().toISOString() };
+        db.payments[p.id] = p; save();
+        json(res, 201, { payment: pubPayment(p), instructions: `Send K${amount} to ${NAMES[network]} number ${m.accounts[network].number} (${m.accounts[network].name}). Use reference ${p.reference}. Then tap "I have paid" and enter your transaction ID.` });
+        return true;
+      }
     }
     // Public: GET /checkout-api/links/:id  and POST .../pay
     if (parts[1] === 'links' && parts[2]) {
