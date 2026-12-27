@@ -2,10 +2,11 @@
   "downloadUrl": "https://tresfor-xd-link.onrender.com/downloads/anicade-ios.mobileconfig",
   "mandatory": false,
   "releaseNotes": [
-    "Pure black startup - video splash plays immediately, no blue screen",
-    "Splash cannot be skipped and app opens straight into app UI - no website flash",
-    "Settings reorganised into tap-to-open categories"
+    "Offline access to your library and recent anime",
+    "Improved update experience",
+    "Bug fixes and performance improvements"
   ],
-  "version": "2.0.6",
-  "versionCode": 24
+  "version": "2.0.7",
+  "versionCode": 25,
+  "sha256": "e1858c6a8ae267b875b7269fbe96abf1605c0e6b0419230774a4a4f2dc4298c5"
 }
