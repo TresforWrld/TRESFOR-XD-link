@@ -3,11 +3,11 @@
   "mandatory": false,
   "minVersionCode": 1,
   "releaseNotes": [
-    "Offline access to your library and recent anime",
-    "Improved update experience",
-    "Bug fixes and performance improvements"
+    "Splash fixed — no more black screen on open",
+    "Update prompt now appears automatically when a new version is ready",
+    "Notifications fixed, with Anime News alerts and new A icon"
   ],
-  "versionCode": 25,
-  "versionName": "2.0.7",
-  "apkSha256": "d6f262986b012a57651a1f386d186228a3a71bfe353c895d1fd87aeee975e251"
+  "versionCode": 26,
+  "versionName": "2.0.8",
+  "apkSha256": "412ad77804b9a5107b208867cba1513357b670aacbb7d6f8c062104d684977df"
 }
