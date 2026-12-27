@@ -124,19 +124,21 @@ function json(res, status, obj) {
     res.end(JSON.stringify(obj));
 }
 
-let anicadeApkCache = null;
-function loadAnicadeApk() {
-    const file = path.join(__dirname, 'anicade-apk.b64');
+const apkCaches = {};
+function loadApkB64(name) {
+    const file = path.join(__dirname, name);
     const stat = fs.statSync(file);
-    if (!anicadeApkCache || anicadeApkCache.mtimeMs !== stat.mtimeMs || anicadeApkCache.size !== stat.size) {
+    const cached = apkCaches[name];
+    if (!cached || cached.mtimeMs !== stat.mtimeMs || cached.size !== stat.size) {
         const body = Buffer.from(fs.readFileSync(file, 'utf8'), 'base64');
-        anicadeApkCache = {
+        apkCaches[name] = {
             mtimeMs: stat.mtimeMs, size: stat.size, body,
             sha256: crypto.createHash('sha256').update(body).digest('hex')
         };
     }
-    return anicadeApkCache;
+    return apkCaches[name];
 }
+function loadAnicadeApk() { return loadApkB64('anicade-apk.b64'); }
 
 const server = http.createServer(async (req, res) => {
     // Allow the Firebase-hosted mirror of the page to call this API.
@@ -196,6 +198,35 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
+    const storeMatch = url.pathname.match(/^\/downloads\/(anicade-store(?:-v[0-9][0-9A-Za-z._-]*)?\.apk)$/);
+    if ((req.method === 'GET' || req.method === 'HEAD') && storeMatch) {
+        // ANICADE Store (xyz.anicade.store) official APK, versioned URL per release.
+        if (isDownloadStart(req)) recordDownload('xyz.anicade.store', req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
+        const apk = loadApkB64('anicade-store-apk.b64');
+        const etag = '"' + apk.sha256 + '"';
+        const headers = {
+            'Content-Type': 'application/vnd.android.package-archive',
+            'Content-Disposition': `attachment; filename="${storeMatch[1]}"`,
+            'Cache-Control': 'no-store',
+            'ETag': etag,
+            'Accept-Ranges': 'bytes'
+        };
+        const ifRange = (req.headers['if-range'] || '').replace(/^W\//, '').trim();
+        const range = (!ifRange || ifRange === etag)
+            ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '') : null;
+        if (range) {
+            const start = parseInt(range[1], 10);
+            if (start >= apk.body.length) {
+                res.writeHead(416, { ...headers, 'Content-Range': `bytes */${apk.body.length}` });
+                return res.end();
+            }
+            const end = range[2] ? Math.min(parseInt(range[2], 10), apk.body.length - 1) : apk.body.length - 1;
+            res.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${apk.body.length}` });
+            return res.end(req.method === 'HEAD' ? undefined : apk.body.subarray(start, end + 1));
+        }
+        res.writeHead(200, { ...headers, 'Content-Length': apk.body.length });
+        return res.end(req.method === 'HEAD' ? undefined : apk.body);
+    }
     const apkMatch = url.pathname.match(/^\/downloads\/(anicade(?:-v[0-9][0-9A-Za-z._-]*)?\.apk)$/);
     if ((req.method === 'GET' || req.method === 'HEAD') && apkMatch) {
         // Versioned URL (/downloads/anicade-v2.0.9.apk) is unique per release
@@ -245,7 +276,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': 'attachment; filename="anicade-windows.zip"', 'Content-Length': zip.length });
         return res.end(req.method === 'HEAD' ? undefined : zip);
     }
-    if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/downloads/version-mac.json' || url.pathname === '/downloads/version-ios.json')) {
+    if ((req.method === 'GET' || req.method === 'HEAD') && (url.pathname === '/downloads/version-mac.json' || url.pathname === '/downloads/version-ios.json' || url.pathname === '/downloads/store-version.json')) {
         const body = fs.readFileSync(path.join(__dirname, url.pathname.split('/').pop()));
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
