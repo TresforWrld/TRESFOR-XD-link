@@ -1786,7 +1786,7 @@
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>ANICADE iOS version 2.0.12 - full-screen ANIME ANICADE app on your Home Screen.</string>
+	<string>ANICADE iOS version 2.0.13 - full-screen ANIME ANICADE app on your Home Screen.</string>
 	<key>PayloadDisplayName</key>
 	<string>ANICADE for iOS</string>
 	<key>PayloadIdentifier</key>
@@ -1800,6 +1800,6 @@
 	<key>PayloadUUID</key>
 	<string>EEF237BF-2DB0-448F-BA6D-0244F9BD6DDC</string>
 	<key>PayloadVersion</key>
-	<integer>19</integer>
+	<integer>20</integer>
 </dict>
 </plist>
