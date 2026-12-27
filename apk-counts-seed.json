@@ -1,5 +1,5 @@
 {
-  "_comment": "Durable download-count baseline, committed to the repo so counts survive Render redeploys (free-tier filesystem is ephemeral; Firestore rules deny unauthenticated writes, verified 2026-12-27). On boot the server raises any lower live count to this seed; increments add on top. UPDATE THIS FILE at every release with the live /apk-counts values so the baseline carries forward. Updated 2026-12-27 for 2.0.10 from live /apk-counts.",
+  "_comment": "Durable download-count baseline, committed to the repo so counts survive Render redeploys (free-tier filesystem is ephemeral; Firestore rules deny unauthenticated writes, verified 2026-12-27). On boot the server raises any lower live count to this seed; increments add on top. UPDATE THIS FILE at every release with the live /apk-counts values so the baseline carries forward. Updated 2026-12-27 for 2.0.11 from live /apk-counts.",
   "packages": {
     "animeanicade.app": {
       "total": 16,
