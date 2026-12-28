@@ -412,6 +412,12 @@
   "format": "XAPK",
   "source": "https://expressvpn.en.uptodown.com/android/download"
  },
+ "com.facebook.aura": {
+  "appId": "1000856852",
+  "fileId": "1257678168",
+  "format": "XAPK",
+  "source": "https://com-facebook-aura.en.uptodown.com/android/download"
+ },
  "com.facebook.katana": {
   "appId": "16791",
   "fileId": "1257345411",
