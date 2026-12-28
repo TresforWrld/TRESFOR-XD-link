@@ -255,8 +255,8 @@ async function handleApkDownload(req, res, url) {
         let upstream = null;
         // Retry with a freshly minted URL on ANY upstream failure (expired
         // signed URL, 429, upstream 5xx, range mismatch), not only 403/404.
-        // A 416 means the resume offset no longer fits this file: retry
-        // once without the Range header so the download restarts cleanly.
+        // A 416 (resume offset at/past EOF) is passed through to the client;
+        // it must never become a silent full-file restart.
         let sendRange = rangeHeaders;
         for (let attempt = 0; attempt < 3; attempt++) {
             const target = await resolvePackage(pkg, attempt > 0);
@@ -270,10 +270,18 @@ async function handleApkDownload(req, res, url) {
                 throw err;
             }
             if ([200, 206].includes(upstream.statusCode)) break;
+            if (upstream.statusCode === 416) {
+                // Resume offset at/past EOF: pass 416 through so the client
+                // validates its finished file. Converting this to a 200
+                // full-file restart caused the 99%-restart loop (2026-12-28).
+                const cr = upstream.headers['content-range'];
+                upstream.resume();
+                res.writeHead(416, { 'Content-Range': cr || 'bytes */*', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
+                return res.end();
+            }
             console.error('[APK-UPSTREAM]', pkg, 'status', upstream.statusCode, 'attempt', attempt + 1);
             upstream.resume();
             cache.delete(pkg);
-            if (upstream.statusCode === 416) sendRange = {};
             upstream = null;
         }
         if (!upstream || ![200, 206].includes(upstream.statusCode)) {
