@@ -471,6 +471,9 @@
   "format": "XAPK",
   "source": null
  },
+ "com.gameloft.android.ANMP.GloftSXHM": {
+  "format": "XAPK"
+ },
  "com.garmin.android.apps.connectmobile": {
   "appId": "174195",
   "fileId": "1249499982",
@@ -1337,6 +1340,14 @@
   "fileId": "1248481022",
   "format": "XAPK",
   "source": "https://line.en.uptodown.com/android/download"
+ },
+ "net.apex_designs.payback2": {
+  "format": "XAPK",
+  "source": "https://payback-2.en.uptodown.com/android/download"
+ },
+ "net.apex_designs.pb3": {
+  "format": "XAPK",
+  "source": "https://payback-3.en.uptodown.com/android/download"
  },
  "notion.id": {
   "apkpure": true,
