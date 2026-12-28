@@ -143,6 +143,12 @@
   "format": "APK",
   "source": "https://chrome.en.uptodown.com/android/download"
  },
+ "com.android.vending": {
+  "appId": "22474",
+  "fileId": "1253861535",
+  "format": "APK",
+  "source": "https://google-play.en.uptodown.com/android/download"
+ },
  "com.anthropic.claude": {
   "appId": "1000217326",
   "fileId": "1257970704",
@@ -1380,16 +1386,34 @@
   "format": "APK",
   "source": "https://firefox.en.uptodown.com/android/download"
  },
+ "ru.spaple.pinterest.downloader": {
+  "appId": "1000956879",
+  "fileId": "1190375123",
+  "format": "XAPK",
+  "source": "https://pinget.en.uptodown.com/android/download"
+ },
  "sinet.startup.inDriver": {
   "appId": "504685",
   "fileId": "1251872409",
   "format": "XAPK",
   "source": "https://indriver.en.uptodown.com/android/download"
  },
+ "tech.butterfly.app": {
+  "appId": "1000414445",
+  "fileId": "1256049862",
+  "format": "XAPK",
+  "source": "https://manus-ai.en.uptodown.com/android/download"
+ },
  "video.like": {
   "appId": "697424",
   "fileId": "1254000637",
   "format": "XAPK",
   "source": "https://like.en.uptodown.com/android/download"
+ },
+ "com.video.fun.app": {
+  "appId": "32537",
+  "fileId": "1230170814",
+  "format": "APK",
+  "source": "https://vidmate.en.uptodown.com/android/download"
  }
 }
