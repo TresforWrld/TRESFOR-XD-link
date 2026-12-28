@@ -1,9 +1,1 @@
-{
-  "package": "xyz.anicade.store",
-  "version": "1.8.7",
-  "versionCode": 16,
-  "mandatory": false,
-  "minVersionCode": 1,
-  "downloadUrl": "https://anicadetech.xyz/apk/download/xyz.anicade.store.apk",
-  "notes": "Bundle install fixes\nBug fixes and performance improvements"
-}
+{"package": "xyz.anicade.store", "version": "1.8.8", "versionCode": 17, "mandatory": false, "minVersionCode": 1, "downloadUrl": "https://anicadetech.xyz/apk/download/xyz.anicade.store.apk", "notes": "Correct Store banner artwork\nBug fixes and performance improvements"}
