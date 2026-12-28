@@ -122,22 +122,24 @@ async function uptodownFileUrl(pkg, entry) {
     throw new Error('uptodown auth rejected');
 }
 
-async function resolvePackage(pkg) {
+async function resolvePackage(pkg, forceFresh = false) {
     const entry = sources[pkg];
     if (!entry) return null;
     const hit = cache.get(pkg);
-    if (hit && Date.now() - hit.at < 90 * 1000) return hit.url;
+    if (!forceFresh && hit && Date.now() - hit.at < 90 * 1000) return hit.url;
     let url = null;
     if (entry.source) {
         try { url = await uptodownFileUrl(pkg, entry); }
         catch (err) { console.error('[APK-RESOLVE]', pkg, err?.message || err); url = null; }
     }
-    if (!url) {
-        const fmt = entry.format === 'XAPK' ? 'XAPK' : 'APK';
-        url = `https://d.apkpure.com/b/${fmt}/${encodeURIComponent(pkg)}?version=latest`;
+    if (url) {
+        cache.set(pkg, { url, at: Date.now() });
+        return url;
     }
-    cache.set(pkg, { url, at: Date.now() });
-    return url;
+    // Fallback is never cached: a bad APKPure response must not poison
+    // retries for the next 90 seconds (the SoundCloud bundle 502).
+    const fmt = entry.format === 'XAPK' ? 'XAPK' : 'APK';
+    return `https://d.apkpure.com/b/${fmt}/${encodeURIComponent(pkg)}?version=latest`;
 }
 
 function rateLimited(ip) {
@@ -195,16 +197,28 @@ async function handleApkDownload(req, res, url) {
     if (req.headers['if-range']) rangeHeaders['If-Range'] = req.headers['if-range'];
     try {
         let upstream = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
-            const target = await resolvePackage(pkg);
-            upstream = await fetchUpstream(target, rangeHeaders);
-            if ([403, 404, 410].includes(upstream.statusCode) && attempt === 0) {
-                // Signed URL expired/IP-bound: drop cache, mint fresh, retry.
-                upstream.resume();
+        // Retry with a freshly minted URL on ANY upstream failure (expired
+        // signed URL, 429, upstream 5xx, range mismatch), not only 403/404.
+        // A 416 means the resume offset no longer fits this file: retry
+        // once without the Range header so the download restarts cleanly.
+        let sendRange = rangeHeaders;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const target = await resolvePackage(pkg, attempt > 0);
+            try {
+                upstream = await fetchUpstream(target, sendRange);
+            } catch (err) {
+                console.error('[APK-UPSTREAM]', pkg, err?.message || err);
                 cache.delete(pkg);
-                continue;
+                upstream = null;
+                if (attempt < 2) continue;
+                throw err;
             }
-            break;
+            if ([200, 206].includes(upstream.statusCode)) break;
+            console.error('[APK-UPSTREAM]', pkg, 'status', upstream.statusCode, 'attempt', attempt + 1);
+            upstream.resume();
+            cache.delete(pkg);
+            if (upstream.statusCode === 416) sendRange = {};
+            upstream = null;
         }
         if (!upstream || ![200, 206].includes(upstream.statusCode)) {
             if (upstream) upstream.resume();
