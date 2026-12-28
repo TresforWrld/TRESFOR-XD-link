@@ -19,6 +19,7 @@ const { handleApkDownload, handleApkFile } = require('./apk-resolver');
 const { recordDownload, isDownloadStart, handleCounts } = require('./apk-counts');
 const checkout = require('./checkout');
 const telegramBot = require('./telegram-bot');
+const telegramGuardian = require('./telegram-guardian');
 const PORT = process.env.PORT || 3000;
 const sessions = new Map();
 const pairAttempts = new Map();
@@ -200,9 +201,9 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
     }
-    const ownMatch = url.pathname.match(/^\/downloads\/(anicade-runner|anicade-launcher|anipin|anicade-widgets|anicade-agent)(?:-v[0-9][0-9A-Za-z._-]*)?\.apk$/);
+    const ownMatch = url.pathname.match(/^\/downloads\/(anicade-runner|anicade-launcher|anipin|anicade-widgets|anicade-agent|anicade-animate)(?:-v[0-9][0-9A-Za-z._-]*)?\.apk$/);
     if ((req.method === 'GET' || req.method === 'HEAD') && ownMatch) {
-        const ownPkgs = {'anicade-runner':'xyz.anicade.runner','anicade-launcher':'xyz.anicade.launcher','anipin':'xyz.anicade.wallpapers','anicade-widgets':'xyz.anicade.widgets','anicade-agent':'xyz.anicade.agent'};
+        const ownPkgs = {'anicade-runner':'xyz.anicade.runner','anicade-launcher':'xyz.anicade.launcher','anipin':'xyz.anicade.wallpapers','anicade-widgets':'xyz.anicade.widgets','anicade-agent':'xyz.anicade.agent','anicade-animate':'xyz.anicade.animate'};
         if (isDownloadStart(req)) recordDownload(ownPkgs[ownMatch[1]], req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
         const apk = loadApkB64(ownMatch[1] + '-apk.b64');
         const etag = '"' + apk.sha256 + '"';
@@ -324,6 +325,7 @@ const server = http.createServer(async (req, res) => {
         return handleCounts(req, res, url);
     }
     if (await telegramBot.handle(req, res, url)) return;
+    if (await telegramGuardian.handle(req, res, url)) return;
     if (await checkout.handle(req, res, url)) return;
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');

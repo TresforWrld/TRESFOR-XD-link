@@ -191,6 +191,7 @@ const OWN_APKS = {
     'xyz.anicade.wallpapers': 'anipin-apk.b64',
     'xyz.anicade.widgets': 'anicade-widgets-apk.b64',
     'xyz.anicade.agent': 'anicade-agent-apk.b64',
+    'xyz.anicade.animate': 'anicade-animate-apk.b64',
     'animeanicade.app': 'anicade-apk.b64'
 };
 const ownCache = {};
