@@ -1,9 +1,9 @@
 {
   "package": "xyz.anicade.store",
-  "version": "1.8.5",
-  "versionCode": 14,
+  "version": "1.8.6",
+  "versionCode": 15,
   "mandatory": false,
   "minVersionCode": 1,
   "downloadUrl": "https://anicadetech.xyz/apk/download/xyz.anicade.store.apk",
-  "notes": "Background updates with progress notification\nBug fixes and performance improvements"
+  "notes": "Bottom navigation restored\nBug fixes and performance improvements"
 }
