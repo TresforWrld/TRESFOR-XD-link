@@ -17,6 +17,8 @@
    version/size/updated metadata and the stored ids in sync. */
 const https = require('https');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const sources = require('./apk-sources.json');
 const { recordDownload, isDownloadStart } = require('./apk-counts');
 
@@ -178,8 +180,62 @@ function fetchUpstream(target, rangeHeaders, redirects = 0) {
     });
 }
 
+// ANICADE's own apps are not in apk-sources.json (no Uptodown source):
+// serve their bundled APKs directly. Without this the Store app's
+// self-update (and every own-app update) hit /apk-download and got 404
+// "unknown package" (2026-12-28).
+const OWN_APKS = {
+    'xyz.anicade.store': 'anicade-store-apk.b64',
+    'xyz.anicade.runner': 'anicade-runner-apk.b64',
+    'xyz.anicade.launcher': 'anicade-launcher-apk.b64',
+    'xyz.anicade.wallpapers': 'anipin-apk.b64',
+    'xyz.anicade.widgets': 'anicade-widgets-apk.b64',
+    'animeanicade.app': 'anicade-apk.b64'
+};
+const ownCache = {};
+function serveOwnApk(req, res, pkg) {
+    const file = path.join(__dirname, OWN_APKS[pkg]);
+    const stat = fs.statSync(file);
+    let cached = ownCache[pkg];
+    if (!cached || cached.mtimeMs !== stat.mtimeMs || cached.size !== stat.size) {
+        const body = Buffer.from(fs.readFileSync(file, 'utf8'), 'base64');
+        cached = ownCache[pkg] = {
+            mtimeMs: stat.mtimeMs, size: stat.size, body,
+            sha256: crypto.createHash('sha256').update(body).digest('hex')
+        };
+    }
+    if (isDownloadStart(req)) recordDownload(pkg, req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress);
+    const etag = '"' + cached.sha256 + '"';
+    const headers = {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Disposition': `attachment; filename="${pkg}.apk"`,
+        'Cache-Control': 'no-store', 'ETag': etag, 'Accept-Ranges': 'bytes'
+    };
+    const ifRange = (req.headers['if-range'] || '').replace(/^W\//, '').trim();
+    const range = (!ifRange || ifRange === etag) ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '') : null;
+    if (range) {
+        const start = parseInt(range[1], 10);
+        if (start >= cached.body.length) {
+            res.writeHead(416, { ...headers, 'Content-Range': `bytes */${cached.body.length}` });
+            return res.end();
+        }
+        const end = range[2] ? Math.min(parseInt(range[2], 10), cached.body.length - 1) : cached.body.length - 1;
+        res.writeHead(206, { ...headers, 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${cached.body.length}` });
+        return res.end(req.method === 'HEAD' ? undefined : cached.body.subarray(start, end + 1));
+    }
+    res.writeHead(200, { ...headers, 'Content-Length': cached.body.length });
+    return res.end(req.method === 'HEAD' ? undefined : cached.body);
+}
+
 async function handleApkDownload(req, res, url) {
     const pkg = url.searchParams.get('package') || '';
+    if (/^[A-Za-z0-9_.]+$/.test(pkg) && OWN_APKS[pkg]) {
+        try { return serveOwnApk(req, res, pkg); } catch (err) {
+            console.error('[OWN-APK]', pkg, err?.message || err);
+            res.writeHead(502, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'download unavailable, try again' }));
+        }
+    }
     if (!/^[A-Za-z0-9_.]+$/.test(pkg) || !sources[pkg]) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'unknown package' }));
