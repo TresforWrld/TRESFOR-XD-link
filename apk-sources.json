@@ -7,13 +7,13 @@
  },
  "ai.perplexity.app.android": {
   "appId": "1314328",
-  "fileId": "1257878696",
+  "fileId": "1258281804",
   "format": "XAPK",
   "source": "https://perplexity.en.uptodown.com/android/download"
  },
  "ai.x.grok": {
   "appId": "1000312412",
-  "fileId": "1257811808",
+  "fileId": "1258260543",
   "format": "XAPK",
   "source": "https://grok.en.uptodown.com/android/download"
  },
@@ -25,7 +25,7 @@
  },
  "cn.wps.moffice_eng": {
   "appId": "20592",
-  "fileId": "1254456167",
+  "fileId": "1258241636",
   "format": "APK",
   "source": "https://wps-office.en.uptodown.com/android/download"
  },
@@ -37,13 +37,13 @@
  },
  "com.Slack": {
   "appId": "32647",
-  "fileId": "1255640933",
+  "fileId": "1258238973",
   "format": "XAPK",
   "source": "https://slack.en.uptodown.com/android/download"
  },
  "com.UCMobile.intl": {
   "appId": "20203",
-  "fileId": "1255420740",
+  "fileId": "1258260888",
   "format": "XAPK",
   "source": "https://uc-browser.en.uptodown.com/android/download"
  },
@@ -55,7 +55,7 @@
  },
  "com.adobe.lrmobile": {
   "appId": "34111",
-  "fileId": "1257968964",
+  "fileId": "1258444037",
   "format": "XAPK",
   "source": "https://adobe-lightroom-mobile.en.uptodown.com/android/download"
  },
@@ -115,7 +115,7 @@
  },
  "com.amazon.avod.thirdpartyclient": {
   "appId": "237341",
-  "fileId": "1255836840",
+  "fileId": "1258328282",
   "format": "APK",
   "source": "https://amazon-video.en.uptodown.com/android/download"
  },
@@ -151,13 +151,13 @@
  },
  "com.anthropic.claude": {
   "appId": "1000217326",
-  "fileId": "1257970704",
+  "fileId": "1258076079",
   "format": "XAPK",
   "source": "https://claude.en.uptodown.com/android/download"
  },
  "com.antivirus": {
   "appId": "22948",
-  "fileId": "1257300049",
+  "fileId": "1258168658",
   "format": "XAPK",
   "source": "https://antivirus-security-free.en.uptodown.com/android/download"
  },
@@ -175,7 +175,7 @@
  },
  "com.arlosoft.macrodroid": {
   "appId": "237577",
-  "fileId": "1256642624",
+  "fileId": "1258338060",
   "format": "APK",
   "source": "https://macrodroid.en.uptodown.com/android/download"
  },
@@ -204,7 +204,7 @@
  },
  "com.avast.android.mobilesecurity": {
   "appId": "18117",
-  "fileId": "1256370048",
+  "fileId": "1258286655",
   "format": "XAPK",
   "source": "https://avast-mobile-security.en.uptodown.com/android/download"
  },
@@ -244,7 +244,7 @@
  },
  "com.busuu.android.enc": {
   "appId": "30235",
-  "fileId": "1256656154",
+  "fileId": "1258239188",
   "format": "XAPK",
   "source": "https://busuu.en.uptodown.com/android/download"
  },
@@ -290,7 +290,7 @@
  },
  "com.clue.android": {
   "appId": "197153",
-  "fileId": "1257920373",
+  "fileId": "1258305767",
   "format": "XAPK",
   "source": "https://clue.en.uptodown.com/android/download"
  },
@@ -308,7 +308,7 @@
  },
  "com.contextlogic.wish": {
   "appId": "25907",
-  "fileId": "1258010015",
+  "fileId": "1258056854",
   "format": "XAPK",
   "source": "https://wish.en.uptodown.com/android/download"
  },
@@ -338,7 +338,7 @@
  },
  "com.deepseek.chat": {
   "appId": "1000306840",
-  "fileId": "1258023204",
+  "fileId": "1258391679",
   "format": "XAPK",
   "source": "https://deepseek-ai-assistant.en.uptodown.com/android/download"
  },
@@ -356,13 +356,13 @@
  },
  "com.disney.disneyplus": {
   "appId": "769317",
-  "fileId": "1257345192",
+  "fileId": "1258248266",
   "format": "XAPK",
   "source": "https://disney-disneyplus.en.uptodown.com/android/download"
  },
  "com.dropbox.android": {
   "appId": "16816",
-  "fileId": "1256418506",
+  "fileId": "1258435767",
   "format": "XAPK",
   "source": "https://dropbox.en.uptodown.com/android/download"
  },
@@ -414,14 +414,14 @@
  },
  "com.expressvpn.vpn": {
   "appId": "400317",
-  "fileId": "1257855146",
+  "fileId": "1258172303",
   "format": "XAPK",
   "source": "https://expressvpn.en.uptodown.com/android/download"
  },
  "com.facebook.aura": {
   "appId": "1000856852",
   "fileId": "1257678168",
-  "format": "XAPK",
+  "format": "APK",
   "source": "https://com-facebook-aura.en.uptodown.com/android/download"
  },
  "com.facebook.katana": {
@@ -432,7 +432,7 @@
  },
  "com.facebook.lite": {
   "appId": "32919",
-  "fileId": "1257983289",
+  "fileId": "1258381745",
   "format": "APK",
   "source": "https://facebook-lite.en.uptodown.com/android/download"
  },
@@ -450,13 +450,13 @@
  },
  "com.fingersoft.hillclimb": {
   "appId": "21069",
-  "fileId": "1257722462",
+  "fileId": "1258353911",
   "format": "XAPK",
   "source": "https://hill-climb-racing.en.uptodown.com/android/download"
  },
  "com.firsttouchgames.dls7": {
   "appId": "1407333",
-  "fileId": "1255905228",
+  "fileId": "1258247961",
   "format": "XAPK",
   "source": "https://dream-league-soccer-2023.en.uptodown.com/android/download"
  },
@@ -468,7 +468,7 @@
  },
  "com.flightradar24free": {
   "appId": "32939",
-  "fileId": "1257361247",
+  "fileId": "1258206432",
   "format": "XAPK",
   "source": "https://flightradar24.en.uptodown.com/android/download"
  },
@@ -503,7 +503,7 @@
  },
  "com.google.android.apps.bard": {
   "appId": "2096559",
-  "fileId": "1257871338",
+  "fileId": "1258424447",
   "format": "XAPK",
   "source": "https://gemini.en.uptodown.com/android/download"
  },
@@ -521,7 +521,7 @@
  },
  "com.google.android.apps.classroom": {
   "appId": "153503",
-  "fileId": "1257562187",
+  "fileId": "1258267448",
   "format": "XAPK",
   "source": "https://google-classroom.en.uptodown.com/android/download"
  },
@@ -539,13 +539,13 @@
  },
  "com.google.android.apps.docs.editors.sheets": {
   "appId": "27309",
-  "fileId": "1257548462",
+  "fileId": "1258111187",
   "format": "XAPK",
   "source": "https://google-sheets.en.uptodown.com/android/download"
  },
  "com.google.android.apps.docs.editors.slides": {
   "appId": "28253",
-  "fileId": "1257725607",
+  "fileId": "1258222520",
   "format": "XAPK",
   "source": "https://google-slides.en.uptodown.com/android/download"
  },
@@ -587,7 +587,7 @@
  },
  "com.google.android.apps.tachyon": {
   "appId": "488873",
-  "fileId": "1253674820",
+  "fileId": "1258260794",
   "format": "XAPK",
   "source": "https://google-duo.en.uptodown.com/android/download"
  },
@@ -599,7 +599,7 @@
  },
  "com.google.android.apps.walletnfcrel": {
   "appId": "132901",
-  "fileId": "1258016775",
+  "fileId": "1258275590",
   "format": "XAPK",
   "source": "https://google-wallet.en.uptodown.com/android/download"
  },
@@ -665,7 +665,7 @@
  },
  "com.hellotalk": {
   "appId": "205929",
-  "fileId": "1257941192",
+  "fileId": "1258214085",
   "format": "XAPK",
   "source": "https://hellotalk.en.uptodown.com/android/download"
  },
@@ -753,7 +753,7 @@
  },
  "com.lemon.lvoverseas": {
   "appId": "793200",
-  "fileId": "1256695521",
+  "fileId": "1258294455",
   "format": "APK",
   "source": "https://capcut.en.uptodown.com/android/download"
  },
@@ -978,7 +978,7 @@
  },
  "com.picsart.studio": {
   "appId": "21644",
-  "fileId": "1258025732",
+  "fileId": "1258412108",
   "format": "XAPK",
   "source": "https://picsart-estudio.en.uptodown.com/android/download"
  },
@@ -990,7 +990,7 @@
  },
  "com.pixlr.express": {
   "appId": "20722",
-  "fileId": "1258014230",
+  "fileId": "1258392834",
   "format": "XAPK",
   "source": "https://pixlr-express.en.uptodown.com/android/download"
  },
@@ -1038,7 +1038,7 @@
  },
  "com.remind101": {
   "appId": "29441",
-  "fileId": "1255383891",
+  "fileId": "1258404899",
   "format": "XAPK",
   "source": "https://remind.en.uptodown.com/android/download"
  },
@@ -1073,13 +1073,13 @@
  },
  "com.shopify.mobile": {
   "appId": "370187",
-  "fileId": "1257614030",
+  "fileId": "1258449041",
   "format": "XAPK",
   "source": "https://shopify.en.uptodown.com/android/download"
  },
  "com.skypicker.main": {
   "appId": "366857",
-  "fileId": "1257838748",
+  "fileId": "1258247936",
   "format": "XAPK",
   "source": "https://kiwi-com.en.uptodown.com/android/download"
  },
@@ -1091,7 +1091,7 @@
  },
  "com.snapchat.android": {
   "appId": "23547",
-  "fileId": "1257797196",
+  "fileId": "1258202390",
   "format": "XAPK",
   "source": "https://snapchat.en.uptodown.com/android/download"
  },
@@ -1145,8 +1145,8 @@
  },
  "com.ticktick.task": {
   "appId": "228603",
-  "fileId": "1256347511",
-  "format": "APK",
+  "fileId": "1258269879",
+  "format": "XAPK",
   "source": "https://ticktick.en.uptodown.com/android/download"
  },
  "com.tinder": {
@@ -1168,25 +1168,25 @@
  },
  "com.tradingview.tradingviewapp": {
   "appId": "1071450",
-  "fileId": "1255186936",
+  "fileId": "1258183605",
   "format": "XAPK",
   "source": "https://tradingview.en.uptodown.com/android/download"
  },
  "com.tranzmate": {
   "appId": "29953",
-  "fileId": "1257441950",
+  "fileId": "1258152051",
   "format": "XAPK",
   "source": "https://moovit.en.uptodown.com/android/download"
  },
  "com.trello": {
   "appId": "29175",
-  "fileId": "1257503766",
+  "fileId": "1258337031",
   "format": "XAPK",
   "source": "https://trello.en.uptodown.com/android/download"
  },
  "com.tripadvisor.tripadvisor": {
   "appId": "25922",
-  "fileId": "1257968184",
+  "fileId": "1258428800",
   "format": "XAPK",
   "source": "https://tripadvisor-hotels-flights.en.uptodown.com/android/download"
  },
@@ -1210,7 +1210,7 @@
  },
  "com.twitter.android": {
   "appId": "16792",
-  "fileId": "1257999078",
+  "fileId": "1258430118",
   "format": "XAPK",
   "source": "https://twitter.en.uptodown.com/android/download"
  },
@@ -1222,7 +1222,7 @@
  },
  "com.udemy.android": {
   "appId": "175713",
-  "fileId": "1257987438",
+  "fileId": "1258343780",
   "format": "XAPK",
   "source": "https://udemy.en.uptodown.com/android/download"
  },
@@ -1232,9 +1232,15 @@
   "format": "XAPK",
   "source": "https://venmo.en.uptodown.com/android/download"
  },
+ "com.video.fun.app": {
+  "appId": "32537",
+  "fileId": "1230170814",
+  "format": "APK",
+  "source": "https://vidmate.en.uptodown.com/android/download"
+ },
  "com.videoeditorpro.android": {
   "appId": "788860",
-  "fileId": "1253929726",
+  "fileId": "1258153181",
   "format": "XAPK",
   "source": "https://vivacut.en.uptodown.com/android/download"
  },
@@ -1251,13 +1257,13 @@
  },
  "com.waze": {
   "appId": "25737",
-  "fileId": "1258017269",
+  "fileId": "1258390949",
   "format": "XAPK",
   "source": "https://waze.en.uptodown.com/android/download"
  },
  "com.weather.Weather": {
   "appId": "30841",
-  "fileId": "1257975947",
+  "fileId": "1258411716",
   "format": "XAPK",
   "source": "https://the-weather-channel.en.uptodown.com/android/download"
  },
@@ -1293,7 +1299,7 @@
  },
  "com.yazio.android": {
   "appId": "446909",
-  "fileId": "1257367943",
+  "fileId": "1258124958",
   "format": "XAPK",
   "source": "https://yazio.en.uptodown.com/android/download"
  },
@@ -1351,10 +1357,14 @@
   "source": "https://line.en.uptodown.com/android/download"
  },
  "net.apex_designs.payback2": {
+  "appId": "175401",
+  "fileId": "1258200404",
   "format": "XAPK",
   "source": "https://payback-2.en.uptodown.com/android/download"
  },
  "net.apex_designs.pb3": {
+  "appId": "1000988439",
+  "fileId": "1258244064",
   "format": "XAPK",
   "source": "https://payback-3.en.uptodown.com/android/download"
  },
@@ -1400,7 +1410,7 @@
  },
  "tech.butterfly.app": {
   "appId": "1000414445",
-  "fileId": "1256049862",
+  "fileId": "1258446246",
   "format": "XAPK",
   "source": "https://manus-ai.en.uptodown.com/android/download"
  },
@@ -1409,11 +1419,5 @@
   "fileId": "1254000637",
   "format": "XAPK",
   "source": "https://like.en.uptodown.com/android/download"
- },
- "com.video.fun.app": {
-  "appId": "32537",
-  "fileId": "1230170814",
-  "format": "APK",
-  "source": "https://vidmate.en.uptodown.com/android/download"
  }
 }
